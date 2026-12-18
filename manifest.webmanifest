@@ -1,0 +1,18 @@
+{
+  "name": "AArtyP Acronym Quiz",
+  "short_name": "AArtyP Quiz",
+  "description": "AArtyP artillery acronym quiz for forward observers: quiz, flashcards, typing and full list.",
+  "id": "/aartyp-quiz/",
+  "start_url": "/aartyp-quiz/",
+  "scope": "/aartyp-quiz/",
+  "display": "standalone",
+  "background_color": "#0c1110",
+  "theme_color": "#121814",
+  "lang": "en",
+  "icons": [
+    {"src": "/aartyp-quiz/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/aartyp-quiz/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/aartyp-quiz/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "/aartyp-quiz/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}

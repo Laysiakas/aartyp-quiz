@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121814">
+<meta name="description" content="AArtyP artillery acronym quiz for forward observers. Quiz, flashcards, typing and full list, with hard same-letter decoys.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AArtyP Quiz">
+<title>AArtyP Acronym Quiz</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <img src="icons/icon.svg" alt="" width="36" height="36" class="logo">
+      <div>
+        <h1>AArtyP Acronym Quiz</h1>
+        <p class="sub">Allied Artillery Publication</p>
+      </div>
+    </div>
+    <button type="button" class="icon-btn" id="settingsBtn" aria-expanded="false" aria-controls="settings">Settings</button>
+  </header>
+
+  <nav class="modes" role="tablist" aria-label="Mode">
+    <button type="button" role="tab" data-mode="quiz" class="mode">Quiz</button>
+    <button type="button" role="tab" data-mode="cards" class="mode">Flashcards</button>
+    <button type="button" role="tab" data-mode="type" class="mode">Type</button>
+    <button type="button" role="tab" data-mode="list" class="mode">List</button>
+  </nav>
+
+  <section class="settings" id="settings" aria-label="Settings">
+    <div class="field">
+      <span class="label" id="lblSet">Set</span>
+      <div class="chips" role="group" aria-labelledby="lblSet" id="setChips"></div>
+    </div>
+    <div class="row-controls">
+      <div class="field">
+        <span class="label" id="lblDir">Direction</span>
+        <div class="seg" role="group" aria-labelledby="lblDir" id="dirSeg">
+          <button type="button" data-dir="a2m">Acronym → Meaning</button>
+          <button type="button" data-dir="m2a">Meaning → Acronym</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label" id="lblDiff">Difficulty</span>
+        <div class="seg" role="group" aria-labelledby="lblDiff" id="diffSeg">
+          <button type="button" data-diff="hard">Hard</button>
+          <button type="button" data-diff="standard">Standard</button>
+        </div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <span class="label" id="lblRound">Round size</span>
+        <div class="seg" role="group" aria-labelledby="lblRound" id="roundSeg">
+          <button type="button" data-round="10">10</button>
+          <button type="button" data-round="20">20</button>
+          <button type="button" data-round="all">All</button>
+        </div>
+      </div>
+      <div class="field field-btn">
+        <button type="button" class="btn" id="newRound">New round</button>
+      </div>
+    </div>
+    <div class="stats-line" id="statsLine"></div>
+    <button type="button" class="link-btn" id="resetMissed" hidden>Reset missed</button>
+  </section>
+
+  <main id="main" tabindex="-1"></main>
+
+  <footer class="foot">
+    <span id="offlineNote">Works offline once loaded.</span>
+    <button type="button" class="link-btn" id="installBtn" hidden>Install app</button>
+  </footer>
+</div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
