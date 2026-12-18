@@ -25,7 +25,6 @@
         <p class="sub">Allied Artillery Publication</p>
       </div>
     </div>
-    <button type="button" class="icon-btn" id="settingsBtn" aria-expanded="false" aria-controls="settings">Settings</button>
   </header>
 
   <nav class="modes" role="tablist" aria-label="Mode">
@@ -65,13 +64,22 @@
           <button type="button" data-round="all">All</button>
         </div>
       </div>
-      <div class="field field-btn">
-        <button type="button" class="btn" id="newRound">New round</button>
-      </div>
     </div>
     <div class="stats-line" id="statsLine"></div>
     <button type="button" class="link-btn" id="resetMissed" hidden>Reset missed</button>
   </section>
+
+  <div class="start-wrap" id="startWrap">
+    <button type="button" class="btn primary start-btn" id="startBtn">Start</button>
+  </div>
+
+  <div class="playbar" id="playbar" hidden>
+    <button type="button" class="exit-btn" id="exitBtn" aria-label="Back to setup">&#8592; Exit</button>
+    <div class="play-mid">
+      <div class="play-meta"><span id="playPos"></span><span id="playScore"></span></div>
+      <div class="bar"><i id="playFill"></i></div>
+    </div>
+  </div>
 
   <main id="main" tabindex="-1"></main>
 

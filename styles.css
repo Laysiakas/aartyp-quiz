@@ -119,3 +119,19 @@ main{display:flex;flex-direction:column;gap:12px;outline:none}
 @media (min-width:700px){
   .options{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
+
+/* setup screen + focused play view */
+.start-wrap{display:flex}
+.start-btn{width:100%;min-height:56px;font-size:1.15rem;letter-spacing:.02em}
+.start-wrap[hidden]{display:none}
+.playbar{display:flex;align-items:center;gap:10px;padding:2px 0 4px}
+.playbar[hidden]{display:none}
+.exit-btn{flex:none;min-height:48px;min-width:76px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg-elev);font-weight:700}
+.play-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.play-meta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:.88rem;font-weight:600}
+.play-meta b{color:var(--text)}
+body.view-play .top, body.view-play .modes, body.view-play .settings, body.view-play .start-wrap, body.view-play .foot,
+body.view-summary .top, body.view-summary .modes, body.view-summary .settings, body.view-summary .start-wrap, body.view-summary .foot{display:none}
+body.view-setup main:empty{display:none}
+.summary .actions{flex-wrap:wrap}
+.summary .actions .btn{flex:1 1 140px}

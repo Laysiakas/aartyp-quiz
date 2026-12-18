@@ -76,6 +76,7 @@ function options(it, dir, diff){
 }
 
 let round = null;
+let view = "setup"; // setup | play
 function startRound(){
   const p = pool();
   let items = shuffle(p);
@@ -101,6 +102,25 @@ function recordAnswer(it, ok){
 }
 
 function renderControls(){
+  const mode = store.prefs.mode;
+  const isList = mode === "list";
+  const playing = view === "play" && !isList && !!round;
+  const finished = playing && round.i >= round.items.length;
+  document.body.className = playing ? (finished ? "view-summary" : "view-play") : "view-setup";
+  $("#settings").hidden = isList;
+  $("#startWrap").hidden = isList;
+  const sb = $("#startBtn");
+  sb.disabled = !pool().length;
+  sb.textContent = store.prefs.set === "missed" ? "Start missed drill" : "Start";
+  const pb = $("#playbar");
+  pb.hidden = !(playing && !finished);
+  if(playing && !finished){
+    const total = round.items.length;
+    const cards = mode === "cards";
+    $("#playPos").innerHTML = (cards ? "Card" : "Question") + " <b>" + (round.i + 1) + "</b> / " + total;
+    $("#playScore").innerHTML = cards ? "Knew <b>" + round.known + "</b>, review <b>" + round.review + "</b>" : "Score <b>" + round.score + "</b>, streak <b>" + round.streak + "</b>";
+    $("#playFill").style.width = Math.round(round.i / total * 100) + "%";
+  }
   document.querySelectorAll(".mode").forEach(b => b.setAttribute("aria-selected", String(b.dataset.mode === store.prefs.mode)));
   const chips = $("#setChips");
   chips.innerHTML = SETS.filter(s => s.id !== "missed" || store.missed.length > 0 || store.prefs.set === "missed")
@@ -112,8 +132,6 @@ function renderControls(){
   const acc = st.answered ? Math.round(st.correct / st.answered * 100) : 0;
   $("#statsLine").textContent = `All time: ${st.correct}/${st.answered} correct (${acc}%), best streak ${st.bestStreak}. Missed items: ${store.missed.length}.`;
   $("#resetMissed").hidden = store.missed.length === 0;
-  const isList = store.prefs.mode === "list";
-  const mode = store.prefs.mode;
   $("#diffSeg").closest(".field").style.display = mode === "quiz" ? "" : "none";
   $("#roundSeg").closest(".row2").style.display = isList ? "none" : "";
   $("#dirSeg").closest(".field").style.display = isList ? "none" : "";
@@ -123,8 +141,8 @@ function render(){
   renderControls();
   const mode = store.prefs.mode;
   if(mode === "list") return renderList();
-  if(!pool().length){
-    main.innerHTML = `<div class="card empty">${store.prefs.set === "missed" ? "No missed items. Nice work." : "Nothing in this set."}</div>`;
+  if(view !== "play"){
+    main.innerHTML = !pool().length && store.prefs.set === "missed" ? `<div class="card empty">No missed items. Nice work.</div>` : "";
     return;
   }
   if(!round) startRound();
@@ -166,8 +184,7 @@ function renderQuiz(){
       noteHtml(it) + `</div>` +
       `<div class="actions"><button type="button" class="btn primary" id="nextBtn">${round.i + 1 < round.items.length ? "Next" : "See results"}</button></div>`;
   }
-  main.innerHTML = head("quiz") +
-    `<div class="card"><p class="prompt-label">${dir === "a2m" ? "What does this mean?" : "Which term is this?"}</p>` +
+  main.innerHTML =     `<div class="card"><p class="prompt-label">${dir === "a2m" ? "What does this mean?" : "Which term is this?"}</p>` +
     `<p class="prompt ${dir === "a2m" ? "term" : "meaning"}">${esc(promptOf(it, dir))}</p>${store.prefs.set !== it.set ? catTag(it) : ""}</div>` +
     `<div class="options">${opts}</div>` + fb;
   if(round.answered) $("#nextBtn").focus({preventScroll:true});
@@ -189,7 +206,7 @@ function renderCards(){
   const actions = round.revealed
     ? `<div class="actions"><button type="button" class="btn bad" id="reviewBtn">Need review</button><button type="button" class="btn good" id="knewBtn">Knew it</button></div>`
     : `<div class="actions"><button type="button" class="btn primary" id="revealBtn">Reveal</button></div>`;
-  main.innerHTML = head("cards") + `<button type="button" class="flash" id="flash" aria-label="${round.revealed ? "Card answer" : "Show answer"}">${body}</button>` + actions;
+  main.innerHTML = `<button type="button" class="flash" id="flash" aria-label="${round.revealed ? "Card answer" : "Show answer"}">${body}</button>` + actions;
 }
 
 function checkTyped(it, dir, val){
@@ -215,8 +232,7 @@ function renderType(){
       `<p>Answer: <b>${esc(it.a)}</b>, ${esc(it.m)}</p>` + noteHtml(it) + `</div>` +
       `<div class="actions"><button type="button" class="btn primary" id="nextBtn">${round.i + 1 < round.items.length ? "Next" : "See results"}</button></div>`;
   }
-  main.innerHTML = head("type") +
-    `<div class="card"><p class="prompt-label">${dir === "a2m" ? "Type the meaning" : "Type the term"}</p>` +
+  main.innerHTML =     `<div class="card"><p class="prompt-label">${dir === "a2m" ? "Type the meaning" : "Type the term"}</p>` +
     `<p class="prompt ${dir === "a2m" ? "term" : "meaning"}">${esc(promptOf(it, dir))}</p>${store.prefs.set !== it.set ? catTag(it) : ""}</div>` +
     (round.answered ? "" :
     `<form class="type-form" id="typeForm" autocomplete="off"><label class="sr" for="typeInput">Your answer</label>` +
@@ -237,7 +253,8 @@ function renderSummary(){
   main.innerHTML = `<div class="card summary"><h2>Round finished</h2><p class="big">${got} / ${total}</p><p>${pct}% ${mode === "cards" ? "known" : "correct"}</p>` +
     (miss ? `<p class="prompt-label" style="text-align:left">Missed this round</p><ul class="miss-list">${miss}</ul>` : `<p>Nothing missed this round.</p>`) +
     `<div class="actions"><button type="button" class="btn primary" id="againBtn">New round</button>` +
-    (store.missed.length ? `<button type="button" class="btn" id="missedBtn">Practice missed (${store.missed.length})</button>` : "") + `</div></div>`;
+    (store.missed.length ? `<button type="button" class="btn" id="missedBtn">Drill missed (${store.missed.length})</button>` : "") +
+    `<button type="button" class="btn" id="setupBtn">Settings</button></div></div>`;
 }
 
 let listQuery = "", listCat = "all";
@@ -266,7 +283,7 @@ function next(){
 // ---------- events ----------
 document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () => {
   if(store.prefs.mode === b.dataset.mode) return;
-  store.prefs.mode = b.dataset.mode; save(); startRound(); render();
+  store.prefs.mode = b.dataset.mode; view = "setup"; save(); render();
 }));
 $("#setChips").addEventListener("click", e => {
   const b = e.target.closest("[data-set]"); if(!b) return;
@@ -284,21 +301,11 @@ $("#roundSeg").addEventListener("click", e => {
   const b = e.target.closest("[data-round]"); if(!b) return;
   store.prefs.round = b.dataset.round; save(); startRound(); render();
 });
-$("#newRound").addEventListener("click", () => { startRound(); render(); });
+$("#startBtn").addEventListener("click", () => { if(!pool().length) return; startRound(); view = "play"; render(); window.scrollTo(0, 0); });
+$("#exitBtn").addEventListener("click", () => { view = "setup"; round = null; render(); window.scrollTo(0, 0); });
 $("#resetMissed").addEventListener("click", () => {
-  store.missed = []; if(store.prefs.set === "missed") store.prefs.set = "aartyp"; save(); startRound(); render();
+  store.missed = []; if(store.prefs.set === "missed") store.prefs.set = "aartyp"; save(); render();
 });
-const settings = $("#settings"), settingsBtn = $("#settingsBtn");
-function applySettingsOpen(){
-  const small = matchMedia("(max-width: 600px)").matches;
-  const open = store.prefs.settingsOpen == null ? !small : !!store.prefs.settingsOpen;
-  settings.hidden = !open;
-  settingsBtn.setAttribute("aria-expanded", String(open));
-}
-settingsBtn.addEventListener("click", () => {
-  store.prefs.settingsOpen = settings.hidden; save(); applySettingsOpen();
-});
-
 main.addEventListener("click", e => {
   const mode = store.prefs.mode;
   const opt = e.target.closest(".opt");
@@ -311,8 +318,9 @@ main.addEventListener("click", e => {
     return;
   }
   if(e.target.closest("#nextBtn")){ next(); return; }
-  if(e.target.closest("#againBtn")){ startRound(); render(); return; }
-  if(e.target.closest("#missedBtn")){ store.prefs.set = "missed"; save(); startRound(); render(); return; }
+  if(e.target.closest("#againBtn")){ startRound(); view = "play"; render(); window.scrollTo(0, 0); return; }
+  if(e.target.closest("#setupBtn")){ view = "setup"; round = null; render(); window.scrollTo(0, 0); return; }
+  if(e.target.closest("#missedBtn")){ store.prefs.set = "missed"; save(); startRound(); view = "play"; render(); window.scrollTo(0, 0); return; }
   if(mode === "cards" && round){
     if((e.target.closest("#flash") && !round.revealed) || e.target.closest("#revealBtn")){ round.revealed = true; render(); return; }
     const it = round.items[round.i];
@@ -354,11 +362,9 @@ document.addEventListener("keydown", e => {
   }else if(e.key === "Enter"){ e.preventDefault(); next(); }
 });
 
-applySettingsOpen();
-startRound();
 render();
 
-window.__quiz = { get round(){ return round; }, store: () => store, DATA };
+window.__quiz = { get round(){ return round; }, get view(){ return view; }, store: () => store, DATA };
 
 if("serviceWorker" in navigator){
   window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });

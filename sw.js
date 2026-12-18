@@ -1,4 +1,4 @@
-const CACHE = "aartyp-quiz-v1";
+const CACHE = "aartyp-quiz-v2";
 const BASE = "/aartyp-quiz/";
 const ASSETS = [
   BASE,
