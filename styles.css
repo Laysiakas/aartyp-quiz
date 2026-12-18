@@ -16,26 +16,24 @@ button{cursor:pointer;touch-action:manipulation}
 .logo{border-radius:8px;flex:none}
 h1{font-size:1.2rem;margin:0;line-height:1.2;letter-spacing:.01em}
 .sub{margin:2px 0 0;color:var(--muted);font-size:.82rem}
-.icon-btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg-elev);font-weight:600}
-.icon-btn[aria-expanded="true"]{border-color:var(--amber);color:var(--amber)}
 
-.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--bg-sunken);padding:5px;border-radius:12px;border:1px solid var(--line)}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--bg-sunken);padding:5px;border-radius:12px;border:1px solid var(--line)}
 .mode{min-height:48px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:700;font-size:.95rem;padding:0 4px}
 .mode[aria-selected="true"]{background:var(--amber);color:var(--amber-ink)}
 
 .settings{display:flex;flex-direction:column;gap:10px;background:var(--bg-elev);border:1px solid var(--line);border-radius:14px;padding:12px}
 .settings[hidden]{display:none}
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
-.field-btn{justify-content:flex-end}
 .label{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--chip);font-size:.9rem;font-weight:600}
 .chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#0d1a12}
 .row2{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .row-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-@media (min-width:600px){.row-controls{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+@media (min-width:600px){.row-controls{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--bg-sunken);border:1px solid var(--line);border-radius:10px;padding:4px}
-.seg button{min-height:44px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-weight:600;font-size:.88rem;padding:4px 4px;line-height:1.15}
+.seg button{min-height:46px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-weight:600;font-size:.86rem;padding:5px 6px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.seg button small{font-size:.72rem;font-weight:500;opacity:.8}
 .seg button[aria-pressed="true"]{background:var(--chip);color:var(--text);box-shadow:inset 0 0 0 1px var(--green)}
 .btn{min-height:48px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--chip);font-weight:700}
 .btn.primary{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
@@ -76,16 +74,24 @@ main{display:flex;flex-direction:column;gap:12px;outline:none}
 .feedback .verdict{font-weight:800;margin:0 0 4px}
 .feedback.ok .verdict{color:var(--good)}
 .feedback.no .verdict{color:var(--bad)}
-.feedback p{margin:2px 0}
-.feedback .note{color:var(--amber);margin-top:6px}
+.feedback p{margin:3px 0}
+.feedback .alt{color:var(--green);margin-top:4px;font-size:.92rem}
+.feedback .note{color:var(--amber);margin-top:6px;font-size:.92rem}
 .actions{display:flex;gap:8px}
 .actions .btn{flex:1}
+
+.matched-list{display:flex;flex-direction:column;gap:6px}
+.matched-pill{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--good);background:var(--good-bg);color:var(--good);font-weight:700;font-size:.98rem}
+.matched-pill .chk{flex:none;font-size:1.05rem}
+.type-step{margin:2px 0 0;color:var(--green);font-size:.9rem;font-weight:600}
+.dup-hint{margin:0;color:var(--amber);font-size:.88rem;font-weight:600}
 
 .flash{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;width:100%;border-radius:16px;border:1px solid var(--line);background:var(--bg-elev);padding:24px 16px}
 .flash .hint{color:var(--muted);font-size:.85rem}
 .flash .answer{font-size:clamp(1.3rem,6vw,1.9rem);font-weight:800;line-height:1.2;overflow-wrap:break-word}
 .flash .answer.term{color:var(--amber);font-size:clamp(2rem,10vw,3rem)}
 .flash .small{color:var(--muted);font-size:.95rem}
+.flash .alt-card{color:var(--green);font-size:.95rem;font-weight:600}
 
 .type-form{display:flex;flex-direction:column;gap:8px}
 .type-form input{min-height:52px;width:100%;border-radius:12px;border:1px solid var(--line);background:var(--bg-sunken);padding:10px 14px;font-size:1.05rem}
@@ -105,6 +111,7 @@ main{display:flex;flex-direction:column;gap:12px;outline:none}
 .ref li{display:grid;grid-template-columns:minmax(84px,30%) minmax(0,1fr);gap:10px;align-items:start;border:1px solid var(--line);border-radius:12px;background:var(--bg-elev);padding:10px 12px}
 .ref .ra{font-weight:800;color:var(--amber);overflow-wrap:break-word}
 .ref .rm{overflow-wrap:break-word;line-height:1.35}
+.ref .ra-alt{display:block;color:var(--green);font-size:.85rem;margin-top:3px}
 .ref .rn{display:block;color:var(--muted);font-size:.85rem;margin-top:3px}
 .ref .rmiss{display:inline-block;margin-left:6px;font-size:.72rem;color:var(--bad);border:1px solid var(--bad);border-radius:999px;padding:0 6px;vertical-align:middle}
 .empty{color:var(--muted);text-align:center;padding:24px 8px}
@@ -112,15 +119,6 @@ main{display:flex;flex-direction:column;gap:12px;outline:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 
-@media (max-width:420px){
-  h1{font-size:1.08rem}
-}
-.seg button{font-size:.84rem}
-@media (min-width:700px){
-  .options{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-}
-
-/* setup screen + focused play view */
 .start-wrap{display:flex}
 .start-btn{width:100%;min-height:56px;font-size:1.15rem;letter-spacing:.02em}
 .start-wrap[hidden]{display:none}
@@ -135,3 +133,10 @@ body.view-summary .top, body.view-summary .modes, body.view-summary .settings, b
 body.view-setup main:empty{display:none}
 .summary .actions{flex-wrap:wrap}
 .summary .actions .btn{flex:1 1 140px}
+
+@media (max-width:420px){
+  h1{font-size:1.08rem}
+}
+@media (min-width:700px){
+  .options{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}

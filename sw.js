@@ -1,11 +1,11 @@
-const CACHE = "aartyp-quiz-v2";
+const CACHE = "aartyp-quiz-v3";
 const BASE = "/aartyp-quiz/";
 const ASSETS = [
   BASE,
   BASE + "index.html",
-  BASE + "styles.css",
-  BASE + "data.js",
-  BASE + "app.js",
+  BASE + "styles.css?v=3",
+  BASE + "data.js?v=3",
+  BASE + "app.js?v=3",
   BASE + "manifest.webmanifest",
   BASE + "icons/icon.svg",
   BASE + "icons/icon-192.png",
@@ -32,7 +32,7 @@ self.addEventListener("fetch", e => {
     }).catch(() => caches.match(BASE + "index.html")));
     return;
   }
-  e.respondWith(caches.match(req, {ignoreSearch: true}).then(hit => {
+  e.respondWith(caches.match(req).then(hit => {
     const net = fetch(req).then(res => {
       if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return res;

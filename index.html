@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121814">
-<meta name="description" content="AArtyP artillery acronym quiz for forward observers. Quiz, flashcards, typing and full list, with hard same-letter decoys.">
+<meta name="description" content="AArtyP-01(D) artillery acronym quiz for forward observers. Hard-decoy multiple choice, full-answer typing, flashcards and searchable list.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <div class="app">
@@ -22,7 +22,7 @@
       <img src="icons/icon.svg" alt="" width="36" height="36" class="logo">
       <div>
         <h1>AArtyP Acronym Quiz</h1>
-        <p class="sub">Allied Artillery Publication</p>
+        <p class="sub">AArtyP-01(D) · Allied Artillery Publication</p>
       </div>
     </div>
   </header>
@@ -30,7 +30,6 @@
   <nav class="modes" role="tablist" aria-label="Mode">
     <button type="button" role="tab" data-mode="quiz" class="mode">Quiz</button>
     <button type="button" role="tab" data-mode="cards" class="mode">Flashcards</button>
-    <button type="button" role="tab" data-mode="type" class="mode">Type</button>
     <button type="button" role="tab" data-mode="list" class="mode">List</button>
   </nav>
 
@@ -50,8 +49,8 @@
       <div class="field">
         <span class="label" id="lblDiff">Difficulty</span>
         <div class="seg" role="group" aria-labelledby="lblDiff" id="diffSeg">
-          <button type="button" data-diff="hard">Hard</button>
-          <button type="button" data-diff="standard">Standard</button>
+          <button type="button" data-diff="standard"><span>Standard</span><small>4 choices</small></button>
+          <button type="button" data-diff="hard"><span>Hard</span><small>Type answer</small></button>
         </div>
       </div>
     </div>
@@ -88,7 +87,7 @@
     <button type="button" class="link-btn" id="installBtn" hidden>Install app</button>
   </footer>
 </div>
-<script src="data.js"></script>
-<script src="app.js"></script>
+<script src="data.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
