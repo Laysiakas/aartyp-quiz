@@ -160,3 +160,6 @@ body.view-setup main:empty{display:none}
 .ref.ref-doc .de{color:var(--muted);font-size:.88rem;line-height:1.4;overflow-wrap:break-word}
 .ref.ref-doc .dmeta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .ref.ref-doc .dmeta .tag,.ref.ref-doc .dmeta .cite{margin-top:0}
+
+.track{padding:0 4px;letter-spacing:0}
+@media (max-width:400px){.track{font-size:.86rem}}

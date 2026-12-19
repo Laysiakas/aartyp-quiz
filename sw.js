@@ -1,14 +1,14 @@
-const CACHE = "aartyp-quiz-v7";
+const CACHE = "aartyp-quiz-v8";
 const BASE = "/aartyp-quiz/";
 const ASSETS = [
   BASE,
   BASE + "index.html",
-  BASE + "styles.css?v=7",
-  BASE + "data.js?v=7",
-  BASE + "data-lt.js?v=7",
-  BASE + "doctrine.js?v=7",
-  BASE + "doctrine-lt.js?v=7",
-  BASE + "app.js?v=7",
+  BASE + "styles.css?v=8",
+  BASE + "data.js?v=8",
+  BASE + "data-lt.js?v=8",
+  BASE + "doctrine.js?v=8",
+  BASE + "doctrine-lt.js?v=8",
+  BASE + "app.js?v=8",
   BASE + "manifest.webmanifest",
   BASE + "icons/icon.svg",
   BASE + "icons/icon-192.png",
