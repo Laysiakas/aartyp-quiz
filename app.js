@@ -54,7 +54,7 @@ const I18N = {
     pageTitle: "AArtyP Acronym Quiz",
     appTitle: "AArtyP Acronym Quiz",
     appSub: "AArtyP-01(D) · Allied Artillery Publication",
-    tracks: { acronyms: "Acronyms", doctrine: "Doctrine" },
+    tracks: { acronyms: "Acronyms", doctrine: "Doctrine", vehicles: "Vehicles" },
     modes: { quiz: "Quiz", cards: "Flashcards", list: "List" },
     sets: { aartyp: "AArtyP Acronyms", all: "All", march: "MARCH PAWS", notes: "Field Notes", missed: "Missed only" },
     setNames: { aartyp: "AArtyP Acronyms", march: "MARCH PAWS", notes: "Field Notes" },
@@ -144,7 +144,7 @@ const I18N = {
     pageTitle: "AArtyP santrumpų testas",
     appTitle: "AArtyP santrumpų testas",
     appSub: "AArtyP-01(D) · Sąjungininkų artilerijos leidinys",
-    tracks: { acronyms: "Santrumpos", doctrine: "Doktrina" },
+    tracks: { acronyms: "Santrumpos", doctrine: "Doktrina", vehicles: "Technika" },
     modes: { quiz: "Testas", cards: "Kortelės", list: "Sąrašas" },
     sets: { aartyp: "AArtyP santrumpos", all: "Visi", march: "MARCH PAWS", notes: "Lauko užrašai", missed: "Tik suklysti" },
     setNames: { aartyp: "AArtyP santrumpos", march: "MARCH PAWS", notes: "Lauko užrašai" },
@@ -242,6 +242,20 @@ const KEY = "aartyp-quiz-v1";
 
 const defaults = {track:"acronyms", mode:"quiz", set:"aartyp", docTopic:"all", dir:"a2m", diff:"standard", round:"10", lang:"en"};
 let store = load();
+(function applyUrlTrack(){
+  try{
+    const u = new URL(location.href);
+    let tk = u.searchParams.get("track") || (u.hash.match(/track=(\w+)/) || [])[1] || u.hash.replace("#","");
+    if(tk === "acronyms" || tk === "doctrine"){
+      store.prefs.track = tk;
+      try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){}
+    }
+    if(u.searchParams.has("track") || /track|acronyms|doctrine/.test(u.hash)){
+      u.searchParams.delete("track"); u.hash = "";
+      history.replaceState(null, "", u.pathname + u.search);
+    }
+  }catch(e){}
+})();
 function load(){
   const s = {
     prefs:{...defaults},
@@ -424,7 +438,8 @@ function applyStaticLabels(){
   $("#appTitle").textContent = t.appTitle;
   $("#appSub").textContent = t.appSub;
   document.querySelectorAll("#langSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang())));
-  document.querySelectorAll(".track").forEach(b => {
+  $("#vehiclesLink").textContent = t.tracks.vehicles;
+  document.querySelectorAll("button.track").forEach(b => {
     b.textContent = t.tracks[b.dataset.track];
     b.setAttribute("aria-selected", String(b.dataset.track === store.prefs.track));
   });
