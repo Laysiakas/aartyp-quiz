@@ -273,16 +273,27 @@ const KEY = "aartyp-quiz-v1";
 
 const defaults = {track:"acronyms", mode:"quiz", set:"aartyp", docTopic:"all", dir:"a2m", diff:"standard", round:"10", lang:"en", feedback:"end"};
 let store = load();
-(function applyUrlTrack(){
+(function applyUrlParams(){
   try{
     const u = new URL(location.href);
+    let changed = false;
     let tk = u.searchParams.get("track") || (u.hash.match(/track=(\w+)/) || [])[1] || u.hash.replace("#","");
     if(tk === "acronyms" || tk === "doctrine"){
       store.prefs.track = tk;
+      changed = true;
+    }
+    const lg = u.searchParams.get("lang");
+    if(lg === "en" || lg === "lt"){
+      store.prefs.lang = lg;
+      changed = true;
+    }
+    if(changed){
       try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){}
     }
-    if(u.searchParams.has("track") || /track|acronyms|doctrine/.test(u.hash)){
-      u.searchParams.delete("track"); u.hash = "";
+    if(u.searchParams.has("track") || u.searchParams.has("lang") || /track|acronyms|doctrine/.test(u.hash)){
+      u.searchParams.delete("track");
+      u.searchParams.delete("lang");
+      u.hash = "";
       history.replaceState(null, "", u.pathname + u.search);
     }
   }catch(e){}
@@ -476,6 +487,7 @@ function applyStaticLabels(){
   $("#appSub").textContent = t.appSub;
   document.querySelectorAll("#langSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang())));
   $("#vehiclesLink").textContent = t.tracks.vehicles;
+  $("#vehiclesLink").href = "https://atpazink.laysiakas.com/?lang=" + lang();
   document.querySelectorAll("button.track").forEach(b => {
     b.textContent = t.tracks[b.dataset.track];
     b.setAttribute("aria-selected", String(b.dataset.track === store.prefs.track));
