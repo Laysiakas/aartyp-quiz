@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121814">
-<meta name="description" content="AArtyP-01(D) artillery acronym quiz for forward observers. Hard-decoy multiple choice, full-answer typing, flashcards and searchable list.">
+<meta name="description" content="AArtyP-01(D) artillery acronym and doctrine quiz for forward observers. Hard-decoy multiple choice, full-answer typing, doctrine scenarios, flashcards and searchable list.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
 <div class="app">
@@ -31,6 +31,11 @@
     </div>
   </header>
 
+  <nav class="tracks" role="tablist" aria-label="Study track" id="trackSeg">
+    <button type="button" role="tab" data-track="acronyms" class="track" aria-selected="true">Acronyms</button>
+    <button type="button" role="tab" data-track="doctrine" class="track" aria-selected="false">Doctrine</button>
+  </nav>
+
   <nav class="modes" role="tablist" aria-label="Mode">
     <button type="button" role="tab" data-mode="quiz" class="mode">Quiz</button>
     <button type="button" role="tab" data-mode="cards" class="mode">Flashcards</button>
@@ -42,7 +47,7 @@
       <span class="label" id="lblSet">Set</span>
       <div class="chips" role="group" aria-labelledby="lblSet" id="setChips"></div>
     </div>
-    <div class="row-controls">
+    <div class="row-controls" id="rowControls">
       <div class="field">
         <span class="label" id="lblDir">Direction</span>
         <div class="seg" role="group" aria-labelledby="lblDir" id="dirSeg">
@@ -91,8 +96,10 @@
     <button type="button" class="link-btn" id="installBtn" hidden>Install app</button>
   </footer>
 </div>
-<script src="data.js?v=5"></script>
-<script src="data-lt.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="data.js?v=6"></script>
+<script src="data-lt.js?v=6"></script>
+<script src="doctrine.js?v=6"></script>
+<script src="doctrine-lt.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

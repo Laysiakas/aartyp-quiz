@@ -2,6 +2,8 @@
 "use strict";
 const RAW_EN = window.QUIZ_DATA || [];
 const RAW_LT_MAP = window.QUIZ_DATA_LT || {};
+const DOC_EN = window.DOCTRINE_DATA || [];
+const DOC_LT_MAP = window.DOCTRINE_DATA_LT || {};
 
 function buildLtData(){
   return RAW_EN.map(en => {
@@ -24,19 +26,50 @@ function buildLtData(){
   });
 }
 
+function buildLtDoctrine(){
+  return DOC_EN.map(en => {
+    const tr = DOC_LT_MAP[en.id];
+    if(!tr) return {...en};
+    return {
+      id: en.id,
+      topic: en.topic,
+      q: tr.q,
+      a: tr.a,
+      d: tr.d,
+      cite: tr.cite || en.cite,
+      exp: tr.exp
+    };
+  });
+}
+
 const DATA_BY_LANG = { en: RAW_EN, lt: buildLtData() };
+const DOC_BY_LANG = { en: DOC_EN, lt: buildLtDoctrine() };
 const BY_ID_EN = new Map(RAW_EN.map(d => [d.id, d]));
 const BY_ID_LT = new Map(DATA_BY_LANG.lt.map(d => [d.id, d]));
+const DOC_ID_EN = new Map(DOC_EN.map(d => [d.id, d]));
+const DOC_ID_LT = new Map(DOC_BY_LANG.lt.map(d => [d.id, d]));
 
 const I18N = {
   en: {
     pageTitle: "AArtyP Acronym Quiz",
     appTitle: "AArtyP Acronym Quiz",
     appSub: "AArtyP-01(D) · Allied Artillery Publication",
+    tracks: { acronyms: "Acronyms", doctrine: "Doctrine" },
     modes: { quiz: "Quiz", cards: "Flashcards", list: "List" },
     sets: { aartyp: "AArtyP Acronyms", all: "All", march: "MARCH PAWS", notes: "Field Notes", missed: "Missed only" },
     setNames: { aartyp: "AArtyP Acronyms", march: "MARCH PAWS", notes: "Field Notes" },
+    docTopics: {
+      all: "All",
+      cff: "CFF & MTO",
+      cmd: "Commands & Adjustment",
+      tle: "TLE & Survey",
+      tgt: "Targets & BDA",
+      mun: "Illum, Smoke & PGMs",
+      rol: "Observer Roles",
+      missed: "Missed only"
+    },
     lblSet: "Set",
+    lblTopic: "Topic",
     lblDir: "Direction",
     lblDiff: "Difficulty",
     lblRound: "Round size",
@@ -72,6 +105,7 @@ const I18N = {
     seeResults: "See results",
     whatMeans: "What does this mean?",
     whichTerm: "Which term is this?",
+    docPromptLabel: "AArtyP-01(D) Doctrine",
     typeMeanings: n => "Type the meanings (" + n + " valid)",
     typeMeaning: "Type the meaning",
     typeAcronym: "Type the acronym",
@@ -99,6 +133,7 @@ const I18N = {
     settingsBtn: "Settings",
     missedBadge: "missed",
     searchPh: "Search term, meaning or note",
+    docSearchPh: "Search question, answer, citation or explanation",
     searchAria: "Search",
     catAria: "Category",
     listMissedOpt: n => "Missed (" + n + ")",
@@ -109,10 +144,22 @@ const I18N = {
     pageTitle: "AArtyP santrumpų testas",
     appTitle: "AArtyP santrumpų testas",
     appSub: "AArtyP-01(D) · Sąjungininkų artilerijos leidinys",
+    tracks: { acronyms: "Santrumpos", doctrine: "Doktrina" },
     modes: { quiz: "Testas", cards: "Kortelės", list: "Sąrašas" },
     sets: { aartyp: "AArtyP santrumpos", all: "Visi", march: "MARCH PAWS", notes: "Lauko užrašai", missed: "Tik suklysti" },
     setNames: { aartyp: "AArtyP santrumpos", march: "MARCH PAWS", notes: "Lauko užrašai" },
+    docTopics: {
+      all: "Visi",
+      cff: "Ugnies iškvietimas ir MTO",
+      cmd: "Komandos ir koregavimas",
+      tle: "TLE ir topografija",
+      tgt: "Taikiniai ir BDA",
+      mun: "Apšvietimas, dūmai ir PGM",
+      rol: "Žvalgų vaidmenys",
+      missed: "Tik suklysti"
+    },
     lblSet: "Rinkinys",
+    lblTopic: "Tema",
     lblDir: "Kryptis",
     lblDiff: "Sudėtingumas",
     lblRound: "Raundo dydis",
@@ -148,6 +195,7 @@ const I18N = {
     seeResults: "Rezultatai",
     whatMeans: "Ką tai reiškia?",
     whichTerm: "Kuri tai santrumpa?",
+    docPromptLabel: "AArtyP-01(D) doktrina",
     typeMeanings: n => "Įveskite reikšmes (" + n + " galimos)",
     typeMeaning: "Įveskite reikšmę",
     typeAcronym: "Įveskite santrumpą",
@@ -175,6 +223,7 @@ const I18N = {
     settingsBtn: "Nustatymai",
     missedBadge: "suklysta",
     searchPh: "Ieškoti santrumpos, reikšmės ar pastabos",
+    docSearchPh: "Ieškoti klausimo, atsakymo, nuorodos ar paaiškinimo",
     searchAria: "Paieška",
     catAria: "Kategorija",
     listMissedOpt: n => "Suklysti (" + n + ")",
@@ -188,24 +237,35 @@ const I18N = {
 };
 
 const SET_IDS = ["aartyp", "all", "march", "notes", "missed"];
+const DOC_TOPIC_IDS = ["all", "cff", "cmd", "tle", "tgt", "mun", "rol", "missed"];
 const KEY = "aartyp-quiz-v1";
 
-const defaults = {mode:"quiz", set:"aartyp", dir:"a2m", diff:"standard", round:"10", lang:"en"};
+const defaults = {track:"acronyms", mode:"quiz", set:"aartyp", docTopic:"all", dir:"a2m", diff:"standard", round:"10", lang:"en"};
 let store = load();
 function load(){
-  const s = {prefs:{...defaults}, missed:[], stats:{answered:0, correct:0, bestStreak:0}};
+  const s = {
+    prefs:{...defaults},
+    missed:[],
+    stats:{answered:0, correct:0, bestStreak:0},
+    doctrineMissed:[],
+    doctrineStats:{answered:0, correct:0, bestStreak:0}
+  };
   try{
     const raw = JSON.parse(localStorage.getItem(KEY) || "null");
     if(raw && typeof raw === "object"){
       Object.assign(s.prefs, raw.prefs || {});
       if(Array.isArray(raw.missed)) s.missed = raw.missed.filter(id => BY_ID_EN.has(id));
       Object.assign(s.stats, raw.stats || {});
+      if(Array.isArray(raw.doctrineMissed)) s.doctrineMissed = raw.doctrineMissed.filter(id => DOC_ID_EN.has(id));
+      Object.assign(s.doctrineStats, raw.doctrineStats || {});
     }
   }catch(e){}
   const p = s.prefs;
   if(p.mode === "type"){ p.mode = "quiz"; p.diff = "hard"; }
+  if(!["acronyms","doctrine"].includes(p.track)) p.track = "acronyms";
   if(!["quiz","cards","list"].includes(p.mode)) p.mode = "quiz";
   if(!SET_IDS.includes(p.set)) p.set = "aartyp";
+  if(!DOC_TOPIC_IDS.includes(p.docTopic)) p.docTopic = "all";
   if(!["a2m","m2a"].includes(p.dir)) p.dir = "a2m";
   if(!["standard","hard"].includes(p.diff)) p.diff = "standard";
   if(!["10","20","all"].includes(String(p.round))) p.round = "10";
@@ -215,15 +275,27 @@ function load(){
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} }
 
+const isDoc = () => store.prefs.track === "doctrine";
 const lang = () => store.prefs.lang;
 const tr = () => I18N[lang()];
 const currentData = () => DATA_BY_LANG[lang()];
+const currentDoctrine = () => DOC_BY_LANG[lang()];
 const byId = id => (lang() === "lt" ? BY_ID_LT : BY_ID_EN).get(id);
+const docById = id => (lang() === "lt" ? DOC_ID_LT : DOC_ID_EN).get(id);
+const activeMissed = () => isDoc() ? store.doctrineMissed : store.missed;
+const activeStats = () => isDoc() ? store.doctrineStats : store.stats;
 
 const $ = sel => document.querySelector(sel);
 const main = $("#main");
 
 function pool(){
+  if(isDoc()){
+    const data = currentDoctrine();
+    const topic = store.prefs.docTopic;
+    if(topic === "all") return data.slice();
+    if(topic === "missed"){ const m = new Set(store.doctrineMissed); return data.filter(d => m.has(d.id)); }
+    return data.filter(d => d.topic === topic);
+  }
   const data = currentData();
   const set = store.prefs.set;
   if(set === "all") return data.slice();
@@ -235,6 +307,12 @@ function setCount(id){
   if(id === "all") return data.length;
   if(id === "missed") return store.missed.length;
   return data.filter(d => d.set === id).length;
+}
+function docCount(id){
+  const data = currentDoctrine();
+  if(id === "all") return data.length;
+  if(id === "missed") return store.doctrineMissed.length;
+  return data.filter(d => d.topic === id).length;
 }
 
 function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
@@ -250,6 +328,9 @@ function hardOptions(it, dir){
   const correct = answerOf(it, dir);
   const ds = (dir === "a2m" ? it.hd : it.ad).slice(0, 3);
   return shuffle([correct, ...ds]).map(t => ({t, ok: t === correct}));
+}
+function doctrineOptions(it){
+  return shuffle([it.a, ...it.d.slice(0, 3)]).map(t => ({t, ok: t === it.a}));
 }
 
 function slotsOf(it, dir){
@@ -285,6 +366,7 @@ function startRound(){
   const n = store.prefs.round === "all" ? items.length : Math.min(parseInt(store.prefs.round,10), items.length);
   items = items.slice(0, n);
   round = {
+    track: store.prefs.track,
     items, i:0, score:0, streak:0, missedRound:[],
     answered:false, chosen:null, typed:"", revealed:false,
     known:0, review:0, opts:null, result:null,
@@ -299,16 +381,39 @@ function prepare(){
   round.answered = false; round.chosen = null; round.typed = ""; round.revealed = false; round.result = null;
   round.matched = []; round.dupHint = "";
   const isQuiz = store.prefs.mode === "quiz";
-  round.opts = (isQuiz && store.prefs.diff === "standard") ? hardOptions(it, store.prefs.dir) : null;
-  round.slots = (isQuiz && store.prefs.diff === "hard") ? slotsOf(it, store.prefs.dir) : null;
+  if(round.track === "doctrine"){
+    round.opts = isQuiz ? doctrineOptions(it) : null;
+    round.slots = null;
+  }else{
+    round.opts = (isQuiz && store.prefs.diff === "standard") ? hardOptions(it, store.prefs.dir) : null;
+    round.slots = (isQuiz && store.prefs.diff === "hard") ? slotsOf(it, store.prefs.dir) : null;
+  }
 }
 
-function markMissed(id){ if(!store.missed.includes(id)) store.missed.push(id); save(); }
-function clearMissed(id){ const k = store.missed.indexOf(id); if(k >= 0){ store.missed.splice(k,1); save(); } }
+function markMissed(id){
+  const arr = activeMissed();
+  if(!arr.includes(id)) arr.push(id);
+  save();
+}
+function clearMissed(id){
+  const arr = activeMissed();
+  const k = arr.indexOf(id);
+  if(k >= 0){ arr.splice(k,1); save(); }
+}
 function recordAnswer(it, ok){
-  store.stats.answered++;
-  if(ok){ store.stats.correct++; round.streak++; if(round.streak > store.stats.bestStreak) store.stats.bestStreak = round.streak; round.score++; clearMissed(it.id); }
-  else { round.streak = 0; round.missedRound.push(it.id); markMissed(it.id); }
+  const st = activeStats();
+  st.answered++;
+  if(ok){
+    st.correct++;
+    round.streak++;
+    if(round.streak > st.bestStreak) st.bestStreak = round.streak;
+    round.score++;
+    clearMissed(it.id);
+  }else{
+    round.streak = 0;
+    round.missedRound.push(it.id);
+    markMissed(it.id);
+  }
   save();
 }
 
@@ -319,8 +424,12 @@ function applyStaticLabels(){
   $("#appTitle").textContent = t.appTitle;
   $("#appSub").textContent = t.appSub;
   document.querySelectorAll("#langSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang())));
+  document.querySelectorAll(".track").forEach(b => {
+    b.textContent = t.tracks[b.dataset.track];
+    b.setAttribute("aria-selected", String(b.dataset.track === store.prefs.track));
+  });
   document.querySelectorAll(".mode").forEach(b => { b.textContent = t.modes[b.dataset.mode]; });
-  $("#lblSet").textContent = t.lblSet;
+  $("#lblSet").textContent = isDoc() ? t.lblTopic : t.lblSet;
   $("#lblDir").textContent = t.lblDir;
   $("#lblDiff").textContent = t.lblDiff;
   $("#lblRound").textContent = t.lblRound;
@@ -339,6 +448,7 @@ function applyStaticLabels(){
 function renderControls(){
   applyStaticLabels();
   const t = tr();
+  const doc = isDoc();
   const mode = store.prefs.mode;
   const isList = mode === "list";
   const playing = view === "play" && !isList && !!round;
@@ -348,7 +458,8 @@ function renderControls(){
   $("#startWrap").hidden = isList;
   const sb = $("#startBtn");
   sb.disabled = !pool().length;
-  sb.textContent = store.prefs.set === "missed" ? t.startMissed : t.start;
+  const isMissedSelected = doc ? store.prefs.docTopic === "missed" : store.prefs.set === "missed";
+  sb.textContent = isMissedSelected ? t.startMissed : t.start;
   const pb = $("#playbar");
   pb.hidden = !(playing && !finished);
   if(playing && !finished){
@@ -360,30 +471,43 @@ function renderControls(){
   }
   document.querySelectorAll(".mode").forEach(b => b.setAttribute("aria-selected", String(b.dataset.mode === mode)));
   const chips = $("#setChips");
-  chips.innerHTML = SET_IDS.filter(id => id !== "missed" || store.missed.length > 0 || store.prefs.set === "missed")
-    .map(id => '<button type="button" class="chip" data-set="' + id + '" aria-pressed="' + (store.prefs.set === id) + '">' + esc(t.sets[id]) + ' (' + setCount(id) + ')</button>').join("");
+  if(doc){
+    chips.innerHTML = DOC_TOPIC_IDS.filter(id => id !== "missed" || store.doctrineMissed.length > 0 || store.prefs.docTopic === "missed")
+      .map(id => '<button type="button" class="chip" data-topic="' + id + '" aria-pressed="' + (store.prefs.docTopic === id) + '">' + esc(t.docTopics[id]) + ' (' + docCount(id) + ')</button>').join("");
+  }else{
+    chips.innerHTML = SET_IDS.filter(id => id !== "missed" || store.missed.length > 0 || store.prefs.set === "missed")
+      .map(id => '<button type="button" class="chip" data-set="' + id + '" aria-pressed="' + (store.prefs.set === id) + '">' + esc(t.sets[id]) + ' (' + setCount(id) + ')</button>').join("");
+  }
   document.querySelectorAll("#dirSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.dir === store.prefs.dir)));
   document.querySelectorAll("#diffSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.diff === store.prefs.diff)));
   document.querySelectorAll("#roundSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.round === store.prefs.round)));
-  const st = store.stats;
+  const st = activeStats();
+  const miss = activeMissed();
   const acc = st.answered ? Math.round(st.correct / st.answered * 100) : 0;
-  $("#statsLine").textContent = t.statsLine(st.correct, st.answered, acc, st.bestStreak, store.missed.length);
-  $("#resetMissed").hidden = store.missed.length === 0;
-  $("#diffSeg").closest(".field").style.display = mode === "quiz" ? "" : "none";
+  $("#statsLine").textContent = t.statsLine(st.correct, st.answered, acc, st.bestStreak, miss.length);
+  $("#resetMissed").hidden = miss.length === 0;
+  $("#rowControls").style.display = doc ? "none" : "";
+  $("#diffSeg").closest(".field").style.display = (!doc && mode === "quiz") ? "" : "none";
   $("#roundSeg").closest(".row2").style.display = isList ? "none" : "";
-  $("#dirSeg").closest(".field").style.display = isList ? "none" : "";
+  $("#dirSeg").closest(".field").style.display = (!doc && !isList) ? "" : "none";
 }
 
 function render(){
   renderControls();
   const mode = store.prefs.mode;
-  if(mode === "list") return renderList();
+  if(mode === "list") return isDoc() ? renderDoctrineList() : renderList();
   if(view !== "play"){
-    main.innerHTML = !pool().length && store.prefs.set === "missed" ? '<div class="card empty">' + esc(tr().noMissed) + '</div>' : "";
+    const isMissedEmpty = !pool().length && (isDoc() ? store.prefs.docTopic === "missed" : store.prefs.set === "missed");
+    main.innerHTML = isMissedEmpty ? '<div class="card empty">' + esc(tr().noMissed) + '</div>' : "";
     return;
   }
-  if(!round) startRound();
+  if(!round || round.track !== store.prefs.track) startRound();
   if(round.i >= round.items.length) return renderSummary();
+  if(isDoc()){
+    if(mode === "cards") renderDoctrineCards();
+    else renderDoctrineQuiz();
+    return;
+  }
   if(mode === "cards") renderCards();
   else if(store.prefs.diff === "hard") renderHardType();
   else renderQuiz();
@@ -394,6 +518,7 @@ function altHtml(it){
 }
 function noteHtml(it){ return it.note ? '<p class="note">' + esc(tr().notePrefix) + esc(it.note) + '</p>' : ""; }
 function catTag(it){ return '<span class="tag">' + esc(tr().setNames[it.set]) + '</span>'; }
+function docTag(it){ return '<span class="tag">' + esc(tr().docTopics[it.topic]) + '</span>'; }
 
 function renderQuiz(){
   const t = tr();
@@ -419,6 +544,34 @@ function renderQuiz(){
   }
   main.innerHTML = '<div class="card"><p class="prompt-label">' + esc(dir === "a2m" ? t.whatMeans : t.whichTerm) + '</p>' +
     '<p class="prompt ' + (dir === "a2m" ? "term" : "meaning") + '">' + esc(promptOf(it, dir)) + '</p>' + (store.prefs.set !== it.set ? catTag(it) : "") + '</div>' +
+    '<div class="options">' + opts + '</div>' + fb;
+  if(round.answered) $("#nextBtn").focus({preventScroll:true});
+}
+
+function renderDoctrineQuiz(){
+  const t = tr();
+  const it = round.items[round.i];
+  const letters = ["A","B","C","D"];
+  const opts = round.opts.map((o, k) => {
+    let cls = "opt doc-opt";
+    if(round.answered){
+      if(o.ok) cls += " correct";
+      else if(k === round.chosen) cls += " wrong";
+      else cls += " dim";
+    }
+    return '<button type="button" class="' + cls + '" data-k="' + k + '"' + (round.answered ? " disabled" : "") + '><span class="k">' + letters[k] + '</span><span class="t">' + esc(o.t) + '</span></button>';
+  }).join("");
+  let fb = "";
+  if(round.answered){
+    const ok = round.result;
+    fb = '<div class="feedback ' + (ok ? "ok" : "no") + '" role="status"><p class="verdict">' + esc(ok ? t.correct : t.wrong) + '</p>' +
+      (ok ? "" : '<p>' + esc(t.answer) + ' <b>' + esc(it.a) + '</b></p>') +
+      '<p class="note">' + esc(it.exp) + '</p>' +
+      '<span class="cite">' + esc(it.cite) + '</span></div>' +
+      '<div class="actions"><button type="button" class="btn primary" id="nextBtn">' + esc(round.i + 1 < round.items.length ? t.next : t.seeResults) + '</button></div>';
+  }
+  main.innerHTML = '<div class="card"><p class="prompt-label">' + esc(t.docPromptLabel) + '</p>' +
+    '<p class="prompt doc-q">' + esc(it.q) + '</p>' + docTag(it) + '</div>' +
     '<div class="options">' + opts + '</div>' + fb;
   if(round.answered) $("#nextBtn").focus({preventScroll:true});
 }
@@ -501,18 +654,40 @@ function renderCards(){
   main.innerHTML = '<button type="button" class="flash" id="flash" aria-label="' + esc(round.revealed ? t.cardAnswerAria : t.showAnswer) + '">' + body + '</button>' + actions;
 }
 
+function renderDoctrineCards(){
+  const t = tr();
+  const it = round.items[round.i];
+  let body;
+  if(!round.revealed){
+    body = docTag(it) + '<div class="doc-front">' + esc(it.q) + '</div><div class="hint">' + esc(t.tapReveal) + '</div>';
+  }else{
+    body = '<div class="small">' + esc(it.q) + '</div>' +
+      '<div class="doc-ans">' + esc(it.a) + '</div>' +
+      '<div class="small" style="color:var(--text);opacity:.9">' + esc(it.exp) + '</div>' +
+      '<span class="cite">' + esc(it.cite) + '</span>';
+  }
+  const actions = round.revealed
+    ? '<div class="actions"><button type="button" class="btn bad" id="reviewBtn">' + esc(t.needReview) + '</button><button type="button" class="btn good" id="knewBtn">' + esc(t.knewIt) + '</button></div>'
+    : '<div class="actions"><button type="button" class="btn primary" id="revealBtn">' + esc(t.reveal) + '</button></div>';
+  main.innerHTML = '<button type="button" class="flash" id="flash" aria-label="' + esc(round.revealed ? t.cardAnswerAria : t.showAnswer) + '">' + body + '</button>' + actions;
+}
+
 function renderSummary(){
   const t = tr();
+  const doc = isDoc();
   const mode = store.prefs.mode;
   const total = round.items.length;
   const got = mode === "cards" ? round.known : round.score;
   const pct = total ? Math.round(got / total * 100) : 0;
   const missIds = [...new Set(round.missedRound)];
-  const miss = missIds.map(id => byId(id)).map(it => '<li><b>' + esc(it.a) + '</b>: ' + esc(it.m) + (it.altMeanings && it.altMeanings.length ? ' <span style="color:var(--green)">(' + esc(t.alsoShort) + esc(it.altMeanings.join(" / ")) + ')</span>' : "") + '</li>').join("");
+  const miss = doc
+    ? missIds.map(id => docById(id)).map(it => '<li><b>' + esc(it.q) + '</b><br>' + esc(it.a) + ' <span style="color:var(--amber)">(' + esc(it.cite) + ')</span></li>').join("")
+    : missIds.map(id => byId(id)).map(it => '<li><b>' + esc(it.a) + '</b>: ' + esc(it.m) + (it.altMeanings && it.altMeanings.length ? ' <span style="color:var(--green)">(' + esc(t.alsoShort) + esc(it.altMeanings.join(" / ")) + ')</span>' : "") + '</li>').join("");
+  const totalMissed = activeMissed().length;
   main.innerHTML = '<div class="card summary"><h2>' + esc(t.roundFinished) + '</h2><p class="big">' + got + ' / ' + total + '</p><p>' + pct + '% ' + esc(mode === "cards" ? t.pctKnown : t.pctCorrect) + '</p>' +
     (miss ? '<p class="prompt-label" style="text-align:left">' + esc(t.missedThisRound) + '</p><ul class="miss-list">' + miss + '</ul>' : '<p>' + esc(t.nothingMissed) + '</p>') +
     '<div class="actions"><button type="button" class="btn primary" id="againBtn">' + esc(t.newRound) + '</button>' +
-    (store.missed.length ? '<button type="button" class="btn" id="missedBtn">' + esc(t.drillMissed(store.missed.length)) + '</button>' : "") +
+    (totalMissed ? '<button type="button" class="btn" id="missedBtn">' + esc(t.drillMissed(totalMissed)) + '</button>' : "") +
     '<button type="button" class="btn" id="setupBtn">' + esc(t.settingsBtn) + '</button></div></div>';
 }
 
@@ -540,6 +715,31 @@ function renderList(){
   if(keepFocus){ const s = $("#listSearch"); s.focus({preventScroll:true}); s.setSelectionRange(s.value.length, s.value.length); }
 }
 
+let docListQuery = "", docListTopic = "all";
+function renderDoctrineList(){
+  const t = tr();
+  const data = currentDoctrine();
+  const q = norm(docListQuery);
+  let items = data.filter(d => docListTopic === "all" || (docListTopic === "missed" ? store.doctrineMissed.includes(d.id) : d.topic === docListTopic));
+  if(q) items = items.filter(d => norm([d.q, d.a, d.exp, d.cite, t.docTopics[d.topic]].join(" ")).includes(q));
+  const rows = items.map(d =>
+    '<li><div class="dmeta">' + docTag(d) + '<span class="cite">' + esc(d.cite) + '</span>' +
+    (store.doctrineMissed.includes(d.id) ? '<span class="rmiss">' + esc(t.missedBadge) + '</span>' : "") +
+    '</div><div class="dq">' + esc(d.q) + '</div><div class="da">' + esc(d.a) + '</div><div class="de">' + esc(d.exp) + '</div></li>'
+  ).join("");
+  const existing = $("#docListSearch");
+  const keepFocus = existing && document.activeElement === existing;
+  const topicOpts = ["all","cff","cmd","tle","tgt","mun","rol"].map(id =>
+    '<option value="' + id + '">' + esc(t.docTopics[id]) + ' (' + docCount(id) + ')</option>'
+  ).join("") + (store.doctrineMissed.length ? '<option value="missed">' + esc(t.listMissedOpt(store.doctrineMissed.length)) + '</option>' : "");
+  main.innerHTML = '<div class="list-tools"><input id="docListSearch" type="search" placeholder="' + esc(t.docSearchPh) + '" value="' + esc(docListQuery) + '" aria-label="' + esc(t.searchAria) + '">' +
+    '<select id="docListTopic" aria-label="' + esc(t.catAria) + '">' + topicOpts + '</select></div>' +
+    '<div class="progress"><span>' + t.itemsCount(items.length) + '</span></div>' +
+    (rows ? '<ul class="ref ref-doc">' + rows + '</ul>' : '<div class="card empty">' + esc(t.noMatches) + '</div>');
+  $("#docListTopic").value = docListTopic;
+  if(keepFocus){ const s = $("#docListSearch"); s.focus({preventScroll:true}); s.setSelectionRange(s.value.length, s.value.length); }
+}
+
 function next(){
   round.i++;
   prepare();
@@ -556,13 +756,27 @@ $("#langSeg").addEventListener("click", e => {
   save();
   render();
 });
+$("#trackSeg").addEventListener("click", e => {
+  const b = e.target.closest("[data-track]"); if(!b) return;
+  if(store.prefs.track === b.dataset.track) return;
+  store.prefs.track = b.dataset.track;
+  view = "setup";
+  round = null;
+  save();
+  render();
+});
 document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () => {
   if(store.prefs.mode === b.dataset.mode) return;
   store.prefs.mode = b.dataset.mode; view = "setup"; save(); render();
 }));
 $("#setChips").addEventListener("click", e => {
-  const b = e.target.closest("[data-set]"); if(!b) return;
-  store.prefs.set = b.dataset.set; save(); startRound(); render();
+  if(isDoc()){
+    const b = e.target.closest("[data-topic]"); if(!b) return;
+    store.prefs.docTopic = b.dataset.topic; save(); startRound(); render();
+  }else{
+    const b = e.target.closest("[data-set]"); if(!b) return;
+    store.prefs.set = b.dataset.set; save(); startRound(); render();
+  }
 });
 $("#dirSeg").addEventListener("click", e => {
   const b = e.target.closest("[data-dir]"); if(!b) return;
@@ -579,13 +793,21 @@ $("#roundSeg").addEventListener("click", e => {
 $("#startBtn").addEventListener("click", () => { if(!pool().length) return; startRound(); view = "play"; render(); window.scrollTo(0, 0); });
 $("#exitBtn").addEventListener("click", () => { view = "setup"; round = null; render(); window.scrollTo(0, 0); });
 $("#resetMissed").addEventListener("click", () => {
-  store.missed = []; if(store.prefs.set === "missed") store.prefs.set = "aartyp"; save(); render();
+  if(isDoc()){
+    store.doctrineMissed = [];
+    if(store.prefs.docTopic === "missed") store.prefs.docTopic = "all";
+  }else{
+    store.missed = [];
+    if(store.prefs.set === "missed") store.prefs.set = "aartyp";
+  }
+  save(); render();
 });
 
 main.addEventListener("click", e => {
   const mode = store.prefs.mode;
   const opt = e.target.closest(".opt");
-  if(opt && mode === "quiz" && store.prefs.diff === "standard" && round && !round.answered){
+  const isChoiceQuiz = mode === "quiz" && (isDoc() || store.prefs.diff === "standard");
+  if(opt && isChoiceQuiz && round && !round.answered){
     const k = +opt.dataset.k;
     round.chosen = k; round.answered = true;
     round.result = !!round.opts[k].ok;
@@ -596,14 +818,18 @@ main.addEventListener("click", e => {
   if(e.target.closest("#nextBtn")){ next(); return; }
   if(e.target.closest("#againBtn")){ startRound(); view = "play"; render(); window.scrollTo(0, 0); return; }
   if(e.target.closest("#setupBtn")){ view = "setup"; round = null; render(); window.scrollTo(0, 0); return; }
-  if(e.target.closest("#missedBtn")){ store.prefs.set = "missed"; save(); startRound(); view = "play"; render(); window.scrollTo(0, 0); return; }
+  if(e.target.closest("#missedBtn")){
+    if(isDoc()) store.prefs.docTopic = "missed";
+    else store.prefs.set = "missed";
+    save(); startRound(); view = "play"; render(); window.scrollTo(0, 0); return;
+  }
   if(mode === "cards" && round){
     if((e.target.closest("#flash") && !round.revealed) || e.target.closest("#revealBtn")){ round.revealed = true; render(); return; }
     const it = round.items[round.i];
     if(e.target.closest("#knewBtn")){ round.known++; clearMissed(it.id); next(); return; }
     if(e.target.closest("#reviewBtn")){ round.review++; round.missedRound.push(it.id); markMissed(it.id); next(); return; }
   }
-  if(e.target.closest("#skipBtn") && mode === "quiz" && store.prefs.diff === "hard" && round && !round.answered){
+  if(e.target.closest("#skipBtn") && !isDoc() && mode === "quiz" && store.prefs.diff === "hard" && round && !round.answered){
     round.answered = true; round.result = false; round.typed = ""; round.dupHint = "";
     recordAnswer(round.items[round.i], false); render();
   }
@@ -619,7 +845,6 @@ main.addEventListener("submit", e => {
   const it = round.items[round.i];
   const slots = round.slots;
 
-  // Check unmatched slots first
   const matchIdx = slots.findIndex((s, idx) => !round.matched.includes(idx) && slotMatches(s, val));
   if(matchIdx >= 0){
     round.matched.push(matchIdx);
@@ -635,7 +860,6 @@ main.addEventListener("submit", e => {
     return;
   }
 
-  // Check if user re-entered an already matched meaning
   const alreadyIdx = slots.findIndex((s, idx) => round.matched.includes(idx) && slotMatches(s, val));
   if(alreadyIdx >= 0){
     const rem = slots.length - round.matched.length;
@@ -644,7 +868,6 @@ main.addEventListener("submit", e => {
     return;
   }
 
-  // Wrong answer
   round.typed = val.trim();
   round.dupHint = "";
   round.answered = true;
@@ -655,16 +878,19 @@ main.addEventListener("submit", e => {
 
 main.addEventListener("input", e => {
   if(e.target.id === "listSearch"){ listQuery = e.target.value; renderList(); }
+  else if(e.target.id === "docListSearch"){ docListQuery = e.target.value; renderDoctrineList(); }
 });
 main.addEventListener("change", e => {
   if(e.target.id === "listCat"){ listCat = e.target.value; renderList(); }
+  else if(e.target.id === "docListTopic"){ docListTopic = e.target.value; renderDoctrineList(); }
 });
 
 document.addEventListener("keydown", e => {
   if(store.prefs.mode !== "quiz" || view !== "play" || !round || e.ctrlKey || e.metaKey || e.altKey) return;
   if(round.i >= round.items.length) return;
   if(/input|select|textarea/i.test((e.target.tagName || ""))) return;
-  if(!round.answered && store.prefs.diff === "standard"){
+  const isChoiceQuiz = isDoc() || store.prefs.diff === "standard";
+  if(!round.answered && isChoiceQuiz){
     const map = {a:0,b:1,c:2,d:3,"1":0,"2":1,"3":2,"4":3};
     const k = map[e.key.toLowerCase()];
     if(k != null){ const btn = main.querySelector('.opt[data-k="' + k + '"]'); if(btn) btn.click(); }
@@ -678,9 +904,12 @@ render();
 window.__quiz = {
   get round(){ return round; },
   get view(){ return view; },
+  get track(){ return store.prefs.track; },
   get lang(){ return lang(); },
   get DATA(){ return currentData(); },
+  get DOCTRINE(){ return currentDoctrine(); },
   DATA_BY_LANG,
+  DOC_BY_LANG,
   store: () => store,
   slotsOf,
   slotMatches
