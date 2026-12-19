@@ -1,11 +1,11 @@
-const CACHE = "aartyp-quiz-v3";
+const CACHE = "aartyp-quiz-v4";
 const BASE = "/aartyp-quiz/";
 const ASSETS = [
   BASE,
   BASE + "index.html",
-  BASE + "styles.css?v=3",
-  BASE + "data.js?v=3",
-  BASE + "app.js?v=3",
+  BASE + "styles.css?v=4",
+  BASE + "data.js?v=4",
+  BASE + "app.js?v=4",
   BASE + "manifest.webmanifest",
   BASE + "icons/icon.svg",
   BASE + "icons/icon-192.png",
