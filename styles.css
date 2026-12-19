@@ -15,7 +15,11 @@ button{cursor:pointer;touch-action:manipulation}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .logo{border-radius:8px;flex:none}
 h1{font-size:1.2rem;margin:0;line-height:1.2;letter-spacing:.01em}
+.brand-text{min-width:0}
 .sub{margin:2px 0 0;color:var(--muted);font-size:.82rem}
+.lang-switch{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;background:var(--bg-sunken);border:1px solid var(--line);border-radius:10px;padding:3px}
+.lang-switch button{min-height:38px;min-width:40px;padding:0 8px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-weight:800;font-size:.82rem;letter-spacing:.03em}
+.lang-switch button[aria-pressed="true"]{background:var(--amber);color:var(--amber-ink)}
 
 .modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--bg-sunken);padding:5px;border-radius:12px;border:1px solid var(--line)}
 .mode{min-height:48px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:700;font-size:.95rem;padding:0 4px}

@@ -13,17 +13,21 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 <div class="app">
   <header class="top">
     <div class="brand">
       <img src="icons/icon.svg" alt="" width="36" height="36" class="logo">
-      <div>
-        <h1>AArtyP Acronym Quiz</h1>
-        <p class="sub">AArtyP-01(D) · Allied Artillery Publication</p>
+      <div class="brand-text">
+        <h1 id="appTitle">AArtyP Acronym Quiz</h1>
+        <p class="sub" id="appSub">AArtyP-01(D) · Allied Artillery Publication</p>
       </div>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Language" id="langSeg">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="lt" aria-pressed="false">LT</button>
     </div>
   </header>
 
@@ -60,7 +64,7 @@
         <div class="seg" role="group" aria-labelledby="lblRound" id="roundSeg">
           <button type="button" data-round="10">10</button>
           <button type="button" data-round="20">20</button>
-          <button type="button" data-round="all">All</button>
+          <button type="button" data-round="all" id="roundAllBtn">All</button>
         </div>
       </div>
     </div>
@@ -87,7 +91,8 @@
     <button type="button" class="link-btn" id="installBtn" hidden>Install app</button>
   </footer>
 </div>
-<script src="data.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="data.js?v=5"></script>
+<script src="data-lt.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
