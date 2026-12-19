@@ -133,7 +133,7 @@ main{display:flex;flex-direction:column;gap:12px;outline:none}
 .play-meta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:.88rem;font-weight:600}
 .play-meta b{color:var(--text)}
 body.view-play .top, body.view-play .tracks, body.view-play .modes, body.view-play .settings, body.view-play .start-wrap, body.view-play .foot,
-body.view-summary .top, body.view-summary .tracks, body.view-summary .modes, body.view-summary .settings, body.view-summary .start-wrap, body.view-summary .foot{display:none}
+body.view-summary .top, body.view-summary .modes, body.view-summary .settings, body.view-summary .start-wrap, body.view-summary .foot{display:none}
 body.view-setup main:empty{display:none}
 .summary .actions{flex-wrap:wrap}
 .summary .actions .btn{flex:1 1 140px}

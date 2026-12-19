@@ -632,7 +632,7 @@ window.DOCTRINE_DATA_LT = {
     d: [
       "Tik pati artilerijos baterija, iššaunanti minų lauką",
       "Tik divizijos inžinerijos patarėjas po minų susinaikinimo",
-      "Priekinis stebėtojas, koreguojantis paskutinę salvę"
+      "Priešakinis stebėtojas, koreguojantis paskutinę salvę"
     ],
     cite: "AArtyP-01(D) §6.1.3",
     exp: "Šaudantis padalinys pateikia numatomus taikymo taškus, saugos zoną ir SCATMINREP, tačiau už karių saugumą ir įspėjimus atsako užsakantysis padalinys."
@@ -664,7 +664,7 @@ window.DOCTRINE_DATA_LT = {
     a: "Manevro vadas tame rajone (artilerijos štabai tik padeda, bet nekuria politikos ir plano)",
     d: [
       "Remiančio artilerijos bataliono vadas",
-      "Priekinis stebėtojas vietoje be derinimo su aukštesniu štabu",
+      "Priešakinis stebėtojas vietoje be derinimo su aukštesniu štabu",
       "Ugnies valdymo centro viršininkas"
     ],
     cite: "AArtyP-01(D) §6.2.1, §6.2.2, §6.3.1, §6.3.2",
@@ -795,7 +795,7 @@ window.DOCTRINE_DATA_LT = {
   },
   "doc-rol-02": {
     q: "Iš ko paprastai susideda NATO kuopos lygmens Jungtinės ugnies paramos elementas (JFSE)?",
-    a: "Iš ugnies paramos karininko (FSO), sustiprinto priekiniu stebėtoju (FO), JTAC ir (arba) laivų ugnies paramos koreguotoju (Spotter)",
+    a: "Iš ugnies paramos karininko (FSO), sustiprinto priešakiniu stebėtoju (FO), JTAC ir (arba) laivų ugnies paramos koreguotoju (Spotter)",
     d: [
       "Iš baterijos vado, dviejų pabūklų skyrių ir meteorologijos būrio",
       "Tik iš neparengtų pėstininkų stebėtojų, sujungtų tiesiogiai su brigados FDC",
@@ -808,7 +808,7 @@ window.DOCTRINE_DATA_LT = {
     q: "Kas vadovauja kuopos JFSE ir kokia yra jo pagrindinė atsakomybė?",
     a: "Ugnies paramos karininkas (FSO); jo pagrindinė užduotis yra integruoti jungtinės ugnies paramos planą su manevro planu planavimo ir vykdymo metu",
     d: [
-      "Vyresnysis priekinis stebėtojas; jo užduotis yra skaičiuoti minosvaidžių būrio šaudymo duomenis",
+      "Vyresnysis priešakinis stebėtojas; jo užduotis yra skaičiuoti minosvaidžių būrio šaudymo duomenis",
       "JTAC; jo užduotis yra teikti pirmenybę aviacijai prieš visą antžeminę artileriją",
       "Kuopos vado pavaduotojas; jo užduotis yra tvirtinti visus skubius ugnies iškvietimus"
     ],
@@ -816,7 +816,7 @@ window.DOCTRINE_DATA_LT = {
     exp: "FSO vadovauja JFSE, pataria kuopos vadui visais ugnies paramos klausimais, vadovauja valdymo elementams ir palaiko ryšį su aukštesniu JFSE."
   },
   "doc-rol-04": {
-    q: "Kokia yra pagrindinė priekinio stebėtojo (FO) pareiga?",
+    q: "Kokia yra pagrindinė priešakinio stebėtojo (FO) pareiga?",
     a: "Būti antžeminės ugnies paramos akimis: aptikti taikinius, iškviesti ir koreguoti netiesioginę antžeminę ugnies paramą",
     d: [
       "Suteikti ginklų panaudojimo leidimą artimos oro paramos orlaiviams",
@@ -852,7 +852,7 @@ window.DOCTRINE_DATA_LT = {
     q: "Kas vienintelis turi teisę iš oro vykdyti galutinio puolimo valdymą ir suteikti ginklų panaudojimo leidimą CAS orlaiviams?",
     a: "Sertifikuotas ir kvalifikuotas oro JTAC [JTAC(A)] arba FAC(A)",
     d: [
-      "Bet kuris priekinis stebėtojas, skrendantis transportiniu sraigtasparniu",
+      "Bet kuris priešakinis stebėtojas, skrendantis transportiniu sraigtasparniu",
       "Kuopos ugnies paramos karininkas per radijo ryšį",
       "Laivų ugnies paramos koreguotojas, naudojantis ATP-04 procedūras"
     ],
@@ -904,7 +904,7 @@ window.DOCTRINE_DATA_LT = {
     exp: "Neparengti stebėtojai dažniausiai kreipiasi būdami apšaudomi, todėl kiekvienas FDC karys turi aktyviai padėti jiems iškviesti ir koreguoti ugnį."
   },
   "doc-rol-12": {
-    q: "Kiek laiko pagal B priedą galioja priekinio stebėtojo (FO) NATO kvalifikacija?",
+    q: "Kiek laiko pagal B priedą galioja priešakinio stebėtojo (FO) NATO kvalifikacija?",
     a: "18 mėnesių (po to FO turi palaikyti įgūdžius, kad išliktų kvalifikuotas)",
     d: [
       "12 mėnesių",

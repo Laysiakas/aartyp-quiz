@@ -115,7 +115,7 @@ window.QUIZ_DATA_LT = {
     al: ["Ugnies paramos komanda"]
   },
   "fo": {
-    m: "Priekinis stebėtojas",
+    m: "Priešakinis stebėtojas",
     hd: ["Ugnies karininkas", "Lauko operatorius", "Priekinės operacijos"],
     al: ["Ugnies koreguotojas", "Priekinis ugnies koreguotojas"]
   },
@@ -137,7 +137,7 @@ window.QUIZ_DATA_LT = {
     hd: ["Ugnies saugos karininkas", "Lauko aprūpinimo karininkas", "Priekinis paramos operatorius"]
   },
   "fos": {
-    m: "Priekinio stebėtojo sistema",
+    m: "Priešakinio stebėtojo sistema",
     hd: ["Ugnies operacijų sistema", "Priekinės optikos rinkinys", "Lauko stebėjimo stotis"]
   },
   "fst": {
@@ -236,7 +236,7 @@ window.QUIZ_DATA_LT = {
   },
   "jfo": {
     m: "Jungtinės ugnies stebėtojas",
-    hd: ["Jungtinės ugnies karininkas", "Jungtinių pajėgų operatorius", "Jungtinis priekinis stebėtojas"],
+    hd: ["Jungtinės ugnies karininkas", "Jungtinių pajėgų operatorius", "Jungtinis priešakinis stebėtojas"],
     al: ["Jungtines ugnies koreguotojas"]
   },
   "jfs": {
