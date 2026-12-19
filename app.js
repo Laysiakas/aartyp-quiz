@@ -21,6 +21,7 @@ function buildLtData(){
       ...(tr.altMeanings ? {altMeanings: tr.altMeanings} : {}),
       ...(tr.altAl ? {altAl: tr.altAl} : {}),
       ...(tr.note ? {note: tr.note} : {}),
+      ...(tr.exp ? {exp: tr.exp} : {}),
       ...(mergedAl.length ? {al: mergedAl} : {})
     };
   });
@@ -132,7 +133,10 @@ const I18N = {
     drillMissed: n => "Drill missed (" + n + ")",
     settingsBtn: "Settings",
     missedBadge: "missed",
-    searchPh: "Search term, meaning or note",
+    searchPh: "Search term, meaning or explanation",
+    showAllExp: "Show all explanations",
+    hideAllExp: "Hide all explanations",
+    explainAria: "Explanation",
     docSearchPh: "Search question, answer, citation or explanation",
     searchAria: "Search",
     catAria: "Category",
@@ -222,7 +226,10 @@ const I18N = {
     drillMissed: n => "Kartoti suklystus (" + n + ")",
     settingsBtn: "Nustatymai",
     missedBadge: "suklysta",
-    searchPh: "Ieškoti santrumpos, reikšmės ar pastabos",
+    searchPh: "Ieškoti santrumpos, reikšmės ar paaiškinimo",
+    showAllExp: "Rodyti paaiškinimus",
+    hideAllExp: "Slėpti paaiškinimus",
+    explainAria: "Paaiškinimas",
     docSearchPh: "Ieškoti klausimo, atsakymo, nuorodos ar paaiškinimo",
     searchAria: "Paieška",
     catAria: "Kategorija",
@@ -531,6 +538,7 @@ function render(){
 function altHtml(it){
   return (it.altMeanings && it.altMeanings.length) ? '<p class="alt">' + esc(tr().alsoValid) + esc(it.altMeanings.join(" / ")) + '</p>' : "";
 }
+function expHtml(it){ return it.exp ? '<p class="exp">' + esc(it.exp) + '</p>' : ""; }
 function noteHtml(it){ return it.note ? '<p class="note">' + esc(tr().notePrefix) + esc(it.note) + '</p>' : ""; }
 function catTag(it){ return '<span class="tag">' + esc(tr().setNames[it.set]) + '</span>'; }
 function docTag(it){ return '<span class="tag">' + esc(tr().docTopics[it.topic]) + '</span>'; }
@@ -554,7 +562,7 @@ function renderQuiz(){
     const ok = round.result;
     fb = '<div class="feedback ' + (ok ? "ok" : "no") + '" role="status"><p class="verdict">' + esc(ok ? t.correct : t.wrong) + '</p>' +
       (ok ? "" : '<p>' + esc(t.answer) + ' <b>' + esc(it.a) + '</b>, ' + esc(it.m) + '</p>') +
-      altHtml(it) + noteHtml(it) + '</div>' +
+      altHtml(it) + expHtml(it) + noteHtml(it) + '</div>' +
       '<div class="actions"><button type="button" class="btn primary" id="nextBtn">' + esc(round.i + 1 < round.items.length ? t.next : t.seeResults) + '</button></div>';
   }
   main.innerHTML = '<div class="card"><p class="prompt-label">' + esc(dir === "a2m" ? t.whatMeans : t.whichTerm) + '</p>' +
@@ -617,7 +625,7 @@ function renderHardType(forceFocus){
     }
     body = matchedPills +
       '<div class="feedback ' + (ok ? "ok" : "no") + '" role="status"><p class="verdict">' + esc(ok ? t.correct : t.wrong) + '</p>' +
-      details + noteHtml(it) + '</div>' +
+      details + expHtml(it) + noteHtml(it) + '</div>' +
       '<div class="actions"><button type="button" class="btn primary" id="nextBtn">' + esc(round.i + 1 < round.items.length ? t.next : t.seeResults) + '</button></div>';
   }else{
     const rem = slots.length - round.matched.length;
@@ -661,6 +669,7 @@ function renderCards(){
   }else{
     body = '<div class="small">' + esc(front) + '</div><div class="' + backCls + '">' + esc(back) + '</div>' +
       ((it.altMeanings && it.altMeanings.length) ? '<div class="alt-card">' + esc(t.alsoShort) + esc(it.altMeanings.join(" / ")) + '</div>' : "") +
+      (it.exp ? '<div class="exp-card">' + esc(it.exp) + '</div>' : "") +
       (it.note ? '<div class="small" style="color:var(--amber)">' + esc(t.notePrefix) + esc(it.note) + '</div>' : "");
   }
   const actions = round.revealed
@@ -706,24 +715,30 @@ function renderSummary(){
     '<button type="button" class="btn" id="setupBtn">' + esc(t.settingsBtn) + '</button></div></div>';
 }
 
-let listQuery = "", listCat = "all";
+let listQuery = "", listCat = "all", listShowAllExp = false;
+const listExpanded = new Set();
 function renderList(){
   const t = tr();
   const data = currentData();
   const q = norm(listQuery);
   let items = data.filter(d => listCat === "all" || (listCat === "missed" ? store.missed.includes(d.id) : d.set === listCat));
-  if(q) items = items.filter(d => norm([d.a, d.m, ...(d.altMeanings || []), d.note || ""].join(" ")).includes(q));
-  const rows = items.map(d =>
-    '<li><span class="ra">' + esc(d.a) + (store.missed.includes(d.id) ? '<span class="rmiss">' + esc(t.missedBadge) + '</span>' : "") + '</span>' +
-    '<span class="rm">' + esc(d.m) +
-    ((d.altMeanings && d.altMeanings.length) ? '<span class="ra-alt">' + esc(t.alsoShort) + esc(d.altMeanings.join(" / ")) + '</span>' : "") +
-    (d.note ? '<span class="rn">' + esc(d.note) + '</span>' : "") +
-    '</span></li>'
-  ).join("");
+  if(q) items = items.filter(d => norm([d.a, d.m, ...(d.altMeanings || []), d.exp || "", d.note || ""].join(" ")).includes(q));
+  const rows = items.map(d => {
+    const open = listShowAllExp || listExpanded.has(d.id);
+    return '<li class="ref-item' + (open ? " is-open" : "") + '"><span class="ra">' + esc(d.a) + (store.missed.includes(d.id) ? '<span class="rmiss">' + esc(t.missedBadge) + '</span>' : "") + '</span>' +
+      '<span class="rm">' + esc(d.m) +
+      ((d.altMeanings && d.altMeanings.length) ? '<span class="ra-alt">' + esc(t.alsoShort) + esc(d.altMeanings.join(" / ")) + '</span>' : "") +
+      (open && d.exp ? '<span class="rexp">' + esc(d.exp) + '</span>' : "") +
+      (d.note ? '<span class="rn">' + esc(d.note) + '</span>' : "") +
+      '</span>' +
+      (d.exp ? '<button type="button" class="exp-btn" data-exp-id="' + esc(d.id) + '" aria-expanded="' + open + '" aria-label="' + esc(t.explainAria + ": " + d.a) + '">?</button>' : "") +
+      '</li>';
+  }).join("");
   const existing = $("#listSearch");
   const keepFocus = existing && document.activeElement === existing;
   main.innerHTML = '<div class="list-tools"><input id="listSearch" type="search" placeholder="' + esc(t.searchPh) + '" value="' + esc(listQuery) + '" aria-label="' + esc(t.searchAria) + '">' +
-    '<select id="listCat" aria-label="' + esc(t.catAria) + '"><option value="all">' + esc(t.sets.all) + ' (' + data.length + ')</option><option value="aartyp">' + esc(t.sets.aartyp) + ' (' + setCount("aartyp") + ')</option><option value="march">' + esc(t.sets.march) + ' (' + setCount("march") + ')</option><option value="notes">' + esc(t.sets.notes) + ' (' + setCount("notes") + ')</option>' + (store.missed.length ? '<option value="missed">' + esc(t.listMissedOpt(store.missed.length)) + '</option>' : "") + '</select></div>' +
+    '<div class="list-tools-row"><select id="listCat" aria-label="' + esc(t.catAria) + '"><option value="all">' + esc(t.sets.all) + ' (' + data.length + ')</option><option value="aartyp">' + esc(t.sets.aartyp) + ' (' + setCount("aartyp") + ')</option><option value="march">' + esc(t.sets.march) + ' (' + setCount("march") + ')</option><option value="notes">' + esc(t.sets.notes) + ' (' + setCount("notes") + ')</option>' + (store.missed.length ? '<option value="missed">' + esc(t.listMissedOpt(store.missed.length)) + '</option>' : "") + '</select>' +
+    '<button type="button" class="toggle-exp-btn" id="toggleAllExp" aria-pressed="' + listShowAllExp + '">' + esc(listShowAllExp ? t.hideAllExp : t.showAllExp) + '</button></div></div>' +
     '<div class="progress"><span>' + t.itemsCount(items.length) + '</span></div>' +
     (rows ? '<ul class="ref">' + rows + '</ul>' : '<div class="card empty">' + esc(t.noMatches) + '</div>');
   $("#listCat").value = listCat;
@@ -820,6 +835,26 @@ $("#resetMissed").addEventListener("click", () => {
 
 main.addEventListener("click", e => {
   const mode = store.prefs.mode;
+  if(e.target.closest("#toggleAllExp")){
+    listShowAllExp = !listShowAllExp;
+    listExpanded.clear();
+    renderList();
+    return;
+  }
+  const expBtn = e.target.closest(".exp-btn");
+  if(expBtn){
+    const id = expBtn.dataset.expId;
+    if(listShowAllExp){
+      listShowAllExp = false;
+      currentData().forEach(d => { if(d.id !== id) listExpanded.add(d.id); });
+    }else if(listExpanded.has(id)){
+      listExpanded.delete(id);
+    }else{
+      listExpanded.add(id);
+    }
+    renderList();
+    return;
+  }
   const opt = e.target.closest(".opt");
   const isChoiceQuiz = mode === "quiz" && (isDoc() || store.prefs.diff === "standard");
   if(opt && isChoiceQuiz && round && !round.answered){
