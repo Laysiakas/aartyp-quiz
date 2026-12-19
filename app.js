@@ -74,6 +74,9 @@ const I18N = {
     lblDir: "Direction",
     lblDiff: "Difficulty",
     lblRound: "Round size",
+    lblFeedback: "Answer feedback",
+    fbEnd: "At end of test",
+    fbInstant: "Right away",
     dirA2m: "Acronym → Meaning",
     dirM2a: "Meaning → Acronym",
     diffStd: "Standard",
@@ -116,7 +119,9 @@ const I18N = {
     phFull: "Type full meaning",
     phAcronym: "Type acronym",
     showAnswer: "Show answer",
+    skipBtn: "Skip",
     check: "Check",
+    submitBtn: "Submit",
     cardTerm: "Term",
     cardMeaning: "Meaning",
     tapReveal: "Tap to reveal",
@@ -142,7 +147,14 @@ const I18N = {
     catAria: "Category",
     listMissedOpt: n => "Missed (" + n + ")",
     itemsCount: n => "<b>" + n + "</b> " + (n === 1 ? "item" : "items"),
-    noMatches: "No matches."
+    noMatches: "No matches.",
+    reviewHeading: "Question review",
+    reviewAll: n => "All (" + n + ")",
+    reviewMissed: n => "Missed (" + n + ")",
+    yourAnswer: "Your answer:",
+    correctAnswer: "Correct:",
+    skipped: "Skipped",
+    noMissedReview: "No missed questions in this round."
   },
   lt: {
     pageTitle: "AArtyP santrumpų testas",
@@ -167,6 +179,9 @@ const I18N = {
     lblDir: "Kryptis",
     lblDiff: "Sudėtingumas",
     lblRound: "Raundo dydis",
+    lblFeedback: "Atsakymų rodymas",
+    fbEnd: "Testo pabaigoje",
+    fbInstant: "Iš karto",
     dirA2m: "Santrumpa → Reikšmė",
     dirM2a: "Reikšmė → Santrumpa",
     diffStd: "Standartinis",
@@ -209,7 +224,9 @@ const I18N = {
     phFull: "Įveskite pilną reikšmę",
     phAcronym: "Įveskite santrumpą",
     showAnswer: "Rodyti atsakymą",
+    skipBtn: "Praleisti",
     check: "Tikrinti",
+    submitBtn: "Pateikti",
     cardTerm: "Santrumpa",
     cardMeaning: "Reikšmė",
     tapReveal: "Palieskite, kad pamatytumėte",
@@ -239,7 +256,14 @@ const I18N = {
       const w = (m10 === 1 && m100 !== 11) ? "įrašas" : (m10 >= 2 && m10 <= 9 && (m100 < 12 || m100 > 19)) ? "įrašai" : "įrašų";
       return "<b>" + n + "</b> " + w;
     },
-    noMatches: "Atitikmenų nerasta."
+    noMatches: "Atitikmenų nerasta.",
+    reviewHeading: "Klausimų peržiūra",
+    reviewAll: n => "Visi (" + n + ")",
+    reviewMissed: n => "Klaidos (" + n + ")",
+    yourAnswer: "Jūsų atsakymas:",
+    correctAnswer: "Teisingas:",
+    skipped: "Praleista",
+    noMissedReview: "Šiame raunde klaidų nebuvo."
   }
 };
 
@@ -247,7 +271,7 @@ const SET_IDS = ["aartyp", "all", "march", "notes", "missed"];
 const DOC_TOPIC_IDS = ["all", "cff", "cmd", "tle", "tgt", "mun", "rol", "missed"];
 const KEY = "aartyp-quiz-v1";
 
-const defaults = {track:"acronyms", mode:"quiz", set:"aartyp", docTopic:"all", dir:"a2m", diff:"standard", round:"10", lang:"en"};
+const defaults = {track:"acronyms", mode:"quiz", set:"aartyp", docTopic:"all", dir:"a2m", diff:"standard", round:"10", lang:"en", feedback:"end"};
 let store = load();
 (function applyUrlTrack(){
   try{
@@ -291,12 +315,14 @@ function load(){
   if(!["standard","hard"].includes(p.diff)) p.diff = "standard";
   if(!["10","20","all"].includes(String(p.round))) p.round = "10";
   if(!["en","lt"].includes(p.lang)) p.lang = "en";
+  if(!["end","instant"].includes(p.feedback)) p.feedback = "end";
   p.round = String(p.round);
   return s;
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} }
 
 const isDoc = () => store.prefs.track === "doctrine";
+const isEndFeedback = () => store.prefs.feedback !== "instant";
 const lang = () => store.prefs.lang;
 const tr = () => I18N[lang()];
 const currentData = () => DATA_BY_LANG[lang()];
@@ -380,15 +406,19 @@ function slotMatches(slot, val){
 
 let round = null;
 let view = "setup"; // setup | play
+let advanceTimer = null;
+function clearAdvance(){ if(advanceTimer){ clearTimeout(advanceTimer); advanceTimer = null; } }
 
 function startRound(){
+  clearAdvance();
   const p = pool();
   let items = shuffle(p);
   const n = store.prefs.round === "all" ? items.length : Math.min(parseInt(store.prefs.round,10), items.length);
   items = items.slice(0, n);
   round = {
     track: store.prefs.track,
-    items, i:0, score:0, streak:0, missedRound:[],
+    items, i:0, score:0, streak:0, missedRound:[], history:[],
+    reviewFilter:"all", advancing:false,
     answered:false, chosen:null, typed:"", revealed:false,
     known:0, review:0, opts:null, result:null,
     slots:null, matched:[], dupHint:""
@@ -455,6 +485,9 @@ function applyStaticLabels(){
   $("#lblDir").textContent = t.lblDir;
   $("#lblDiff").textContent = t.lblDiff;
   $("#lblRound").textContent = t.lblRound;
+  $("#lblFeedback").textContent = t.lblFeedback;
+  $('#feedbackSeg [data-feedback="end"]').textContent = t.fbEnd;
+  $('#feedbackSeg [data-feedback="instant"]').textContent = t.fbInstant;
   $('#dirSeg [data-dir="a2m"]').textContent = t.dirA2m;
   $('#dirSeg [data-dir="m2a"]').textContent = t.dirM2a;
   $('#diffSeg [data-diff="standard"]').innerHTML = "<span>" + esc(t.diffStd) + "</span><small>" + esc(t.diffStdSub) + "</small>";
@@ -488,7 +521,7 @@ function renderControls(){
     const total = round.items.length;
     const cards = mode === "cards";
     $("#playPos").innerHTML = (cards ? t.cardLabel : t.questionLabel) + " <b>" + (round.i + 1) + "</b> / " + total;
-    $("#playScore").innerHTML = cards ? t.cardsScore(round.known, round.review) : t.quizScore(round.score, round.streak);
+    $("#playScore").innerHTML = cards ? t.cardsScore(round.known, round.review) : (isEndFeedback() ? "" : t.quizScore(round.score, round.streak));
     $("#playFill").style.width = Math.round(round.i / total * 100) + "%";
   }
   document.querySelectorAll(".mode").forEach(b => b.setAttribute("aria-selected", String(b.dataset.mode === mode)));
@@ -503,6 +536,7 @@ function renderControls(){
   document.querySelectorAll("#dirSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.dir === store.prefs.dir)));
   document.querySelectorAll("#diffSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.diff === store.prefs.diff)));
   document.querySelectorAll("#roundSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.round === store.prefs.round)));
+  document.querySelectorAll("#feedbackSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.feedback === store.prefs.feedback)));
   const st = activeStats();
   const miss = activeMissed();
   const acc = st.answered ? Math.round(st.correct / st.answered * 100) : 0;
@@ -512,6 +546,7 @@ function renderControls(){
   $("#diffSeg").closest(".field").style.display = (!doc && mode === "quiz") ? "" : "none";
   $("#roundSeg").closest(".row2").style.display = isList ? "none" : "";
   $("#dirSeg").closest(".field").style.display = (!doc && !isList) ? "" : "none";
+  $("#feedbackField").style.display = mode === "quiz" ? "" : "none";
 }
 
 function render(){
@@ -548,17 +583,22 @@ function renderQuiz(){
   const it = round.items[round.i];
   const dir = store.prefs.dir;
   const letters = ["A","B","C","D"];
+  const endMode = isEndFeedback();
   const opts = round.opts.map((o, k) => {
     let cls = "opt" + (dir === "m2a" ? " term-opt" : "");
     if(round.answered){
-      if(o.ok) cls += " correct";
-      else if(k === round.chosen) cls += " wrong";
-      else cls += " dim";
+      if(endMode){
+        if(k === round.chosen) cls += " selected";
+      }else{
+        if(o.ok) cls += " correct";
+        else if(k === round.chosen) cls += " wrong";
+        else cls += " dim";
+      }
     }
     return '<button type="button" class="' + cls + '" data-k="' + k + '"' + (round.answered ? " disabled" : "") + '><span class="k">' + letters[k] + '</span><span class="t">' + esc(o.t) + '</span></button>';
   }).join("");
   let fb = "";
-  if(round.answered){
+  if(round.answered && !endMode){
     const ok = round.result;
     fb = '<div class="feedback ' + (ok ? "ok" : "no") + '" role="status"><p class="verdict">' + esc(ok ? t.correct : t.wrong) + '</p>' +
       (ok ? "" : '<p>' + esc(t.answer) + ' <b>' + esc(it.a) + '</b>, ' + esc(it.m) + '</p>') +
@@ -568,24 +608,29 @@ function renderQuiz(){
   main.innerHTML = '<div class="card"><p class="prompt-label">' + esc(dir === "a2m" ? t.whatMeans : t.whichTerm) + '</p>' +
     '<p class="prompt ' + (dir === "a2m" ? "term" : "meaning") + '">' + esc(promptOf(it, dir)) + '</p>' + (store.prefs.set !== it.set ? catTag(it) : "") + '</div>' +
     '<div class="options">' + opts + '</div>' + fb;
-  if(round.answered) $("#nextBtn").focus({preventScroll:true});
+  if(round.answered && !endMode) $("#nextBtn").focus({preventScroll:true});
 }
 
 function renderDoctrineQuiz(){
   const t = tr();
   const it = round.items[round.i];
   const letters = ["A","B","C","D"];
+  const endMode = isEndFeedback();
   const opts = round.opts.map((o, k) => {
     let cls = "opt doc-opt";
     if(round.answered){
-      if(o.ok) cls += " correct";
-      else if(k === round.chosen) cls += " wrong";
-      else cls += " dim";
+      if(endMode){
+        if(k === round.chosen) cls += " selected";
+      }else{
+        if(o.ok) cls += " correct";
+        else if(k === round.chosen) cls += " wrong";
+        else cls += " dim";
+      }
     }
     return '<button type="button" class="' + cls + '" data-k="' + k + '"' + (round.answered ? " disabled" : "") + '><span class="k">' + letters[k] + '</span><span class="t">' + esc(o.t) + '</span></button>';
   }).join("");
   let fb = "";
-  if(round.answered){
+  if(round.answered && !endMode){
     const ok = round.result;
     fb = '<div class="feedback ' + (ok ? "ok" : "no") + '" role="status"><p class="verdict">' + esc(ok ? t.correct : t.wrong) + '</p>' +
       (ok ? "" : '<p>' + esc(t.answer) + ' <b>' + esc(it.a) + '</b></p>') +
@@ -596,7 +641,7 @@ function renderDoctrineQuiz(){
   main.innerHTML = '<div class="card"><p class="prompt-label">' + esc(t.docPromptLabel) + '</p>' +
     '<p class="prompt doc-q">' + esc(it.q) + '</p>' + docTag(it) + '</div>' +
     '<div class="options">' + opts + '</div>' + fb;
-  if(round.answered) $("#nextBtn").focus({preventScroll:true});
+  if(round.answered && !endMode) $("#nextBtn").focus({preventScroll:true});
 }
 
 function renderHardType(forceFocus){
@@ -604,6 +649,7 @@ function renderHardType(forceFocus){
   const it = round.items[round.i];
   const dir = store.prefs.dir;
   const slots = round.slots;
+  const endMode = isEndFeedback();
   const matchedPills = round.matched.length
     ? '<div class="matched-list">' + round.matched.map(idx => '<div class="matched-pill"><span class="chk">&#10003;</span><span>' + esc(slots[idx].text) + '</span></div>').join("") + '</div>'
     : "";
@@ -640,11 +686,11 @@ function renderHardType(forceFocus){
       step +
       '<input id="typeInput" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="' + esc(ph) + '">' +
       dup +
-      '<div class="actions"><button type="button" class="btn" id="skipBtn">' + esc(t.showAnswer) + '</button><button type="submit" class="btn primary">' + esc(t.check) + '</button></div></form>';
+      '<div class="actions"><button type="button" class="btn" id="skipBtn">' + esc(endMode ? t.skipBtn : t.showAnswer) + '</button><button type="submit" class="btn primary">' + esc(endMode ? t.submitBtn : t.check) + '</button></div></form>';
   }
 
   const label = dir === "a2m"
-    ? (slots.length > 1 ? t.typeMeanings(slots.length) : t.typeMeaning)
+    ? (!endMode && slots.length > 1 ? t.typeMeanings(slots.length) : t.typeMeaning)
     : t.typeAcronym;
   main.innerHTML = '<div class="card"><p class="prompt-label">' + esc(label) + '</p>' +
     '<p class="prompt ' + (dir === "a2m" ? "term" : "meaning") + '">' + esc(promptOf(it, dir)) + '</p>' + (store.prefs.set !== it.set ? catTag(it) : "") + '</div>' + body;
@@ -703,16 +749,60 @@ function renderSummary(){
   const total = round.items.length;
   const got = mode === "cards" ? round.known : round.score;
   const pct = total ? Math.round(got / total * 100) : 0;
+  const totalMissed = activeMissed().length;
+  const actionsHtml = '<div class="actions"><button type="button" class="btn primary" id="againBtn">' + esc(t.newRound) + '</button>' +
+    (totalMissed ? '<button type="button" class="btn" id="missedBtn">' + esc(t.drillMissed(totalMissed)) + '</button>' : "") +
+    '<button type="button" class="btn" id="setupBtn">' + esc(t.settingsBtn) + '</button></div>';
+
+  if(mode === "quiz" && round.history && round.history.length){
+    const filter = round.reviewFilter || "all";
+    const missedCount = round.history.filter(h => !h.ok).length;
+    const shown = filter === "missed" ? round.history.filter(h => !h.ok) : round.history;
+    const rows = shown.map(h => {
+      const badge = '<span class="rv-badge ' + (h.ok ? "ok" : "no") + '">' + esc(h.ok ? t.correct : t.wrong) + '</span>';
+      if(doc){
+        const it = docById(h.id);
+        if(!it) return "";
+        const yourHtml = !h.ok ? '<p class="rv-your">' + esc(t.yourAnswer) + ' <span class="rv-bad">' + esc(h.userAnswer) + '</span></p>' : "";
+        return '<li class="review-card ' + (h.ok ? "is-ok" : "is-no") + '">' +
+          '<div class="rv-top"><span class="rv-num">#' + h.num + '</span>' + docTag(it) + badge + '</div>' +
+          '<p class="rv-q">' + esc(it.q) + '</p>' +
+          yourHtml +
+          '<p class="rv-correct">' + esc(t.correctAnswer) + ' <b>' + esc(it.a) + '</b></p>' +
+          '<p class="exp">' + esc(it.exp) + '</p>' +
+          '<span class="cite">' + esc(it.cite) + '</span></li>';
+      }else{
+        const it = byId(h.id);
+        if(!it) return "";
+        const yourText = h.skipped ? t.skipped : h.userAnswer;
+        const yourHtml = !h.ok ? '<p class="rv-your">' + esc(t.yourAnswer) + ' <span class="rv-bad">' + esc(yourText) + '</span></p>' : "";
+        const correctHtml = h.dir === "m2a"
+          ? '<p class="rv-correct">' + esc(t.correctAnswer) + ' <b>' + esc(it.a) + '</b> · ' + esc(it.m) + '</p>'
+          : '<p class="rv-correct">' + esc(t.correctAnswer) + ' <b>' + esc(it.m) + '</b></p>';
+        return '<li class="review-card ' + (h.ok ? "is-ok" : "is-no") + '">' +
+          '<div class="rv-top"><span class="rv-num">#' + h.num + '</span><strong class="rv-term">' + esc(it.a) + '</strong>' + badge + '</div>' +
+          yourHtml + correctHtml + altHtml(it) + expHtml(it) + noteHtml(it) + '</li>';
+      }
+    }).join("");
+    const reviewHtml = '<section class="review-section" aria-label="' + esc(t.reviewHeading) + '">' +
+      '<div class="review-head"><h3 class="review-title">' + esc(t.reviewHeading) + '</h3>' +
+      '<div class="review-filters" role="group">' +
+      '<button type="button" class="review-filter" data-review-filter="all" aria-pressed="' + (filter === "all") + '">' + esc(t.reviewAll(round.history.length)) + '</button>' +
+      '<button type="button" class="review-filter" data-review-filter="missed" aria-pressed="' + (filter === "missed") + '">' + esc(t.reviewMissed(missedCount)) + '</button>' +
+      '</div></div>' +
+      (rows ? '<ol class="review-list">' + rows + '</ol>' : '<div class="card empty">' + esc(t.noMissedReview) + '</div>') +
+      '</section>';
+    main.innerHTML = '<div class="card summary"><h2>' + esc(t.roundFinished) + '</h2><p class="big">' + got + ' / ' + total + '</p><p>' + pct + '% ' + esc(t.pctCorrect) + '</p>' + actionsHtml + '</div>' + reviewHtml;
+    return;
+  }
+
   const missIds = [...new Set(round.missedRound)];
   const miss = doc
     ? missIds.map(id => docById(id)).map(it => '<li><b>' + esc(it.q) + '</b><br>' + esc(it.a) + ' <span style="color:var(--amber)">(' + esc(it.cite) + ')</span></li>').join("")
     : missIds.map(id => byId(id)).map(it => '<li><b>' + esc(it.a) + '</b>: ' + esc(it.m) + (it.altMeanings && it.altMeanings.length ? ' <span style="color:var(--green)">(' + esc(t.alsoShort) + esc(it.altMeanings.join(" / ")) + ')</span>' : "") + '</li>').join("");
-  const totalMissed = activeMissed().length;
   main.innerHTML = '<div class="card summary"><h2>' + esc(t.roundFinished) + '</h2><p class="big">' + got + ' / ' + total + '</p><p>' + pct + '% ' + esc(mode === "cards" ? t.pctKnown : t.pctCorrect) + '</p>' +
     (miss ? '<p class="prompt-label" style="text-align:left">' + esc(t.missedThisRound) + '</p><ul class="miss-list">' + miss + '</ul>' : '<p>' + esc(t.nothingMissed) + '</p>') +
-    '<div class="actions"><button type="button" class="btn primary" id="againBtn">' + esc(t.newRound) + '</button>' +
-    (totalMissed ? '<button type="button" class="btn" id="missedBtn">' + esc(t.drillMissed(totalMissed)) + '</button>' : "") +
-    '<button type="button" class="btn" id="setupBtn">' + esc(t.settingsBtn) + '</button></div></div>';
+    actionsHtml + '</div>';
 }
 
 let listQuery = "", listCat = "all", listShowAllExp = false;
@@ -781,6 +871,7 @@ function next(){
 $("#langSeg").addEventListener("click", e => {
   const b = e.target.closest("[data-lang]"); if(!b) return;
   if(store.prefs.lang === b.dataset.lang) return;
+  clearAdvance();
   store.prefs.lang = b.dataset.lang;
   round = null;
   save();
@@ -789,6 +880,7 @@ $("#langSeg").addEventListener("click", e => {
 $("#trackSeg").addEventListener("click", e => {
   const b = e.target.closest("[data-track]"); if(!b) return;
   if(store.prefs.track === b.dataset.track) return;
+  clearAdvance();
   store.prefs.track = b.dataset.track;
   view = "setup";
   round = null;
@@ -797,7 +889,7 @@ $("#trackSeg").addEventListener("click", e => {
 });
 document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () => {
   if(store.prefs.mode === b.dataset.mode) return;
-  store.prefs.mode = b.dataset.mode; view = "setup"; save(); render();
+  clearAdvance(); store.prefs.mode = b.dataset.mode; view = "setup"; save(); render();
 }));
 $("#setChips").addEventListener("click", e => {
   if(isDoc()){
@@ -820,8 +912,12 @@ $("#roundSeg").addEventListener("click", e => {
   const b = e.target.closest("[data-round]"); if(!b) return;
   store.prefs.round = b.dataset.round; save(); startRound(); render();
 });
+$("#feedbackSeg").addEventListener("click", e => {
+  const b = e.target.closest("[data-feedback]"); if(!b) return;
+  store.prefs.feedback = b.dataset.feedback; save(); render();
+});
 $("#startBtn").addEventListener("click", () => { if(!pool().length) return; startRound(); view = "play"; render(); window.scrollTo(0, 0); });
-$("#exitBtn").addEventListener("click", () => { view = "setup"; round = null; render(); window.scrollTo(0, 0); });
+$("#exitBtn").addEventListener("click", () => { clearAdvance(); view = "setup"; round = null; render(); window.scrollTo(0, 0); });
 $("#resetMissed").addEventListener("click", () => {
   if(isDoc()){
     store.doctrineMissed = [];
@@ -855,19 +951,39 @@ main.addEventListener("click", e => {
     renderList();
     return;
   }
+  const rvFilter = e.target.closest("[data-review-filter]");
+  if(rvFilter && round){
+    round.reviewFilter = rvFilter.dataset.reviewFilter;
+    renderSummary();
+    return;
+  }
   const opt = e.target.closest(".opt");
   const isChoiceQuiz = mode === "quiz" && (isDoc() || store.prefs.diff === "standard");
-  if(opt && isChoiceQuiz && round && !round.answered){
+  if(opt && isChoiceQuiz && round && !round.answered && !round.advancing){
     const k = +opt.dataset.k;
+    const it = round.items[round.i];
     round.chosen = k; round.answered = true;
     round.result = !!round.opts[k].ok;
-    recordAnswer(round.items[round.i], round.result);
-    render();
+    recordAnswer(it, round.result);
+    round.history.push({ num: round.i + 1, id: it.id, ok: round.result, userAnswer: round.opts[k].t, skipped: false, dir: store.prefs.dir });
+    if(isEndFeedback()){
+      round.advancing = true;
+      render();
+      clearAdvance();
+      advanceTimer = setTimeout(() => {
+        advanceTimer = null;
+        if(!round) return;
+        round.advancing = false;
+        next();
+      }, 200);
+    }else{
+      render();
+    }
     return;
   }
   if(e.target.closest("#nextBtn")){ next(); return; }
   if(e.target.closest("#againBtn")){ startRound(); view = "play"; render(); window.scrollTo(0, 0); return; }
-  if(e.target.closest("#setupBtn")){ view = "setup"; round = null; render(); window.scrollTo(0, 0); return; }
+  if(e.target.closest("#setupBtn")){ clearAdvance(); view = "setup"; round = null; render(); window.scrollTo(0, 0); return; }
   if(e.target.closest("#missedBtn")){
     if(isDoc()) store.prefs.docTopic = "missed";
     else store.prefs.set = "missed";
@@ -880,8 +996,11 @@ main.addEventListener("click", e => {
     if(e.target.closest("#reviewBtn")){ round.review++; round.missedRound.push(it.id); markMissed(it.id); next(); return; }
   }
   if(e.target.closest("#skipBtn") && !isDoc() && mode === "quiz" && store.prefs.diff === "hard" && round && !round.answered){
+    const it = round.items[round.i];
     round.answered = true; round.result = false; round.typed = ""; round.dupHint = "";
-    recordAnswer(round.items[round.i], false); render();
+    recordAnswer(it, false);
+    round.history.push({ num: round.i + 1, id: it.id, ok: false, userAnswer: "", skipped: true, dir: store.prefs.dir });
+    if(isEndFeedback()){ next(); } else { render(); }
   }
 });
 
@@ -895,6 +1014,18 @@ main.addEventListener("submit", e => {
   const it = round.items[round.i];
   const slots = round.slots;
 
+  if(isEndFeedback()){
+    const ok = slots.some(s => slotMatches(s, val));
+    round.typed = val.trim();
+    round.dupHint = "";
+    round.answered = true;
+    round.result = ok;
+    recordAnswer(it, ok);
+    round.history.push({ num: round.i + 1, id: it.id, ok, userAnswer: val.trim(), skipped: false, dir: store.prefs.dir });
+    next();
+    return;
+  }
+
   const matchIdx = slots.findIndex((s, idx) => !round.matched.includes(idx) && slotMatches(s, val));
   if(matchIdx >= 0){
     round.matched.push(matchIdx);
@@ -903,6 +1034,7 @@ main.addEventListener("submit", e => {
       round.answered = true;
       round.result = true;
       recordAnswer(it, true);
+      round.history.push({ num: round.i + 1, id: it.id, ok: true, userAnswer: slots.map(s => s.text).join(" / "), skipped: false, dir: store.prefs.dir });
       render();
     }else{
       renderHardType(true);
@@ -923,6 +1055,7 @@ main.addEventListener("submit", e => {
   round.answered = true;
   round.result = false;
   recordAnswer(it, false);
+  round.history.push({ num: round.i + 1, id: it.id, ok: false, userAnswer: val.trim(), skipped: false, dir: store.prefs.dir });
   render();
 });
 
@@ -944,7 +1077,7 @@ document.addEventListener("keydown", e => {
     const map = {a:0,b:1,c:2,d:3,"1":0,"2":1,"3":2,"4":3};
     const k = map[e.key.toLowerCase()];
     if(k != null){ const btn = main.querySelector('.opt[data-k="' + k + '"]'); if(btn) btn.click(); }
-  }else if(round.answered && e.key === "Enter"){
+  }else if(round.answered && !isEndFeedback() && e.key === "Enter"){
     e.preventDefault(); next();
   }
 });

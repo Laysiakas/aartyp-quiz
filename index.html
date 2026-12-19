@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
 <div class="app">
@@ -74,6 +74,13 @@
         </div>
       </div>
     </div>
+    <div class="field" id="feedbackField">
+      <span class="label" id="lblFeedback">Answer feedback</span>
+      <div class="seg" role="group" aria-labelledby="lblFeedback" id="feedbackSeg">
+        <button type="button" data-feedback="end">At end of test</button>
+        <button type="button" data-feedback="instant">Right away</button>
+      </div>
+    </div>
     <div class="stats-line" id="statsLine"></div>
     <button type="button" class="link-btn" id="resetMissed" hidden>Reset missed</button>
   </section>
@@ -97,10 +104,10 @@
     <button type="button" class="link-btn" id="installBtn" hidden>Install app</button>
   </footer>
 </div>
-<script src="data.js?v=11"></script>
-<script src="data-lt.js?v=11"></script>
-<script src="doctrine.js?v=11"></script>
-<script src="doctrine-lt.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="data.js?v=12"></script>
+<script src="data-lt.js?v=12"></script>
+<script src="doctrine.js?v=12"></script>
+<script src="doctrine-lt.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
