@@ -1,4 +1,4 @@
-const CACHE = "aartyp-quiz-v13";
+const CACHE = "aartyp-quiz-v14";
 const BASE = new URL("./", self.location.href).pathname;
 const ASSETS = [
   BASE,
